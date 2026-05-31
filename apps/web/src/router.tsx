@@ -18,12 +18,10 @@ import {
   Search,
   ArrowLeft,
   ChevronRight,
-  TrendingUp,
-  ExternalLink,
   RotateCw,
   LogOut,
-  Calendar,
 } from "lucide-react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useSession } from "./hooks/useSession";
 import { TrafficChart } from "./components/TrafficChart";
 import { api } from "./lib/eden";
@@ -123,7 +121,6 @@ function LandingPage() {
   }, [isAuthenticated, navigate]);
 
   const handleLinkGithub = () => {
-    // Standard BetterAuth GitHub redirect URL
     window.location.href =
       "/api/auth/login/github?callbackURL=" +
       encodeURIComponent(window.location.origin + "/dashboard");
@@ -222,95 +219,64 @@ const dashboardRoute = createRoute({
   component: DashboardPage,
 });
 
-// Mock repositories list matching structure
-const MOCK_REPOSITORIES = [
-  {
-    id: "1",
-    owner: "PerkyZZ999",
-    name: "RepoWatcher",
-    description: "Bypass GitHub's 14-day traffic retention limit with secure edge sync.",
-    stars: 42,
-    views: 1248,
-    viewsUnique: 420,
-    clones: 186,
-    clonesUnique: 72,
-    updatedDaysAgo: 0,
-    growthRate: 18.4,
-  },
-  {
-    id: "2",
-    owner: "PerkyZZ999",
-    name: "drizzle-edge",
-    description: "Edge-compatible Turso client adapters and batch query pools.",
-    stars: 128,
-    views: 3410,
-    viewsUnique: 1102,
-    clones: 450,
-    clonesUnique: 198,
-    updatedDaysAgo: 1,
-    growthRate: 5.2,
-  },
-  {
-    id: "3",
-    owner: "PerkyZZ999",
-    name: "elysia-better-auth",
-    description: "Direct native mounts and Session validation middleware for ElysiaJS.",
-    stars: 74,
-    views: 890,
-    viewsUnique: 320,
-    clones: 92,
-    clonesUnique: 45,
-    updatedDaysAgo: 3,
-    growthRate: -2.1,
-  },
-  {
-    id: "4",
-    owner: "PerkyZZ999",
-    name: "oxfmt-node",
-    description: "Ultra-fast Go/Rust-based TypeScript code format wrapper.",
-    stars: 15,
-    views: 140,
-    viewsUnique: 65,
-    clones: 21,
-    clonesUnique: 8,
-    updatedDaysAgo: 4,
-    growthRate: 12.0,
-  },
-];
-
 // fallow-ignore-next-line complexity
 function DashboardPage() {
-  const { user, isAuthenticated, isLoading } = useSession();
+  const { user, isAuthenticated, isLoading: isSessionLoading } = useSession();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<"views" | "clones" | "stars" | "name">("views");
-  const [isSyncing, setIsSyncing] = useState(false);
 
   React.useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (!isSessionLoading && !isAuthenticated) {
       navigate({ to: "/" });
     }
-  }, [isLoading, isAuthenticated, navigate]);
+  }, [isSessionLoading, isAuthenticated, navigate]);
 
-  const handleSyncNow = () => {
-    setIsSyncing(true);
-    setTimeout(() => {
-      setIsSyncing(false);
-    }, 2000);
-  };
+  // Load repositories from server via TanStack Query and Eden Treaty
+  const {
+    data: repos = [],
+    isLoading: isReposLoading,
+    refetch: refetchRepos,
+  } = useQuery({
+    queryKey: ["repos"],
+    queryFn: async () => {
+      const res = await api.api.repos.get();
+      if (res.error) {
+        throw new Error(res.error.value as string);
+      }
+      return res.data || [];
+    },
+    enabled: isAuthenticated,
+  });
+
+  // Database synchronization mutation
+  const syncMutation = useMutation({
+    mutationFn: async () => {
+      const res = await api.api.sync.post();
+      if (res.error) {
+        throw new Error(res.error.value as string);
+      }
+      return res.data;
+    },
+    onSuccess: () => {
+      refetchRepos();
+    },
+  });
 
   const filteredRepos = useMemo(() => {
-    return MOCK_REPOSITORIES.filter(
-      (repo) =>
-        repo.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        repo.description.toLowerCase().includes(searchTerm.toLowerCase()),
-    ).sort((a, b) => {
-      if (sortBy === "name") return a.name.localeCompare(b.name);
-      return b[sortBy] - a[sortBy];
-    });
-  }, [searchTerm, sortBy]);
+    return repos
+      .filter(
+        (repo) =>
+          repo.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          repo.description.toLowerCase().includes(searchTerm.toLowerCase()),
+      )
+      .sort((a, b) => {
+        if (sortBy === "name") return a.name.localeCompare(b.name);
+        return b[sortBy] - a[sortBy];
+      });
+  }, [repos, searchTerm, sortBy]);
 
-  if (isLoading || !isAuthenticated) {
+  if (isSessionLoading || isReposLoading) {
     return (
       <div className="flex-1 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
@@ -323,10 +289,12 @@ function DashboardPage() {
     );
   }
 
-  // Cohesive calculations
-  const totalViews = MOCK_REPOSITORIES.reduce((acc, r) => acc + r.views, 0);
-  const totalClones = MOCK_REPOSITORIES.reduce((acc, r) => acc + r.clones, 0);
-  const totalStars = MOCK_REPOSITORIES.reduce((acc, r) => acc + r.stars, 0);
+  if (!isAuthenticated) return null;
+
+  // Aggregate Calculations
+  const totalViews = repos.reduce((acc, r) => acc + r.views, 0);
+  const totalClones = repos.reduce((acc, r) => acc + r.clones, 0);
+  const totalStars = repos.reduce((acc, r) => acc + r.stars, 0);
 
   return (
     <div className="flex-1 flex flex-col p-6 max-w-6xl mx-auto w-full gap-6">
@@ -340,15 +308,15 @@ function DashboardPage() {
           </p>
         </div>
         <button
-          onClick={handleSyncNow}
-          disabled={isSyncing}
-          className="flex items-center self-start md:self-center gap-2 px-4 py-2 border border-[#222930] rounded-sm bg-[#14181c] hover:bg-[#222930] text-xs text-[#e2e8f0] cursor-pointer disabled:opacity-50"
+          onClick={() => syncMutation.mutate()}
+          disabled={syncMutation.isPending}
+          className="flex items-center self-start md:self-center gap-2 px-4 py-2 border border-[#222930] rounded-sm bg-[#14181c] hover:bg-[#222930] text-xs text-[#e2e8f0] cursor-pointer disabled:opacity-50 font-bold"
         >
           <RotateCw
             size={12}
-            className={`${isSyncing ? "animate-spin text-[#4ca679]" : "text-[#d98d5b]"}`}
+            className={`${syncMutation.isPending ? "animate-spin text-[#4ca679]" : "text-[#d98d5b]"}`}
           />
-          {isSyncing ? "[SYNCING_GITHUB_API...]" : "[FORCE_DATABASE_SYNC]"}
+          {syncMutation.isPending ? "[SYNCING_GITHUB_API...]" : "[FORCE_DATABASE_SYNC]"}
         </button>
       </div>
 
@@ -363,9 +331,7 @@ function DashboardPage() {
             <span className="text-3xl font-bold tracking-tight text-[#e2e8f0]">
               {totalViews.toLocaleString()}
             </span>
-            <span className="text-[10px] text-[#4ca679] flex items-center gap-0.5">
-              <TrendingUp size={10} /> +12.4%
-            </span>
+            <span className="text-[10px] text-[#8a9a86]">Aggregated total</span>
           </div>
         </div>
 
@@ -378,9 +344,7 @@ function DashboardPage() {
             <span className="text-3xl font-bold tracking-tight text-[#e2e8f0]">
               {totalClones.toLocaleString()}
             </span>
-            <span className="text-[10px] text-[#d98d5b] flex items-center gap-0.5">
-              <TrendingUp size={10} /> +8.1%
-            </span>
+            <span className="text-[10px] text-[#8a9a86]">Aggregated total</span>
           </div>
         </div>
 
@@ -393,7 +357,7 @@ function DashboardPage() {
             <span className="text-3xl font-bold tracking-tight text-[#e2e8f0]">
               {totalStars.toLocaleString()}
             </span>
-            <span className="text-[10px] text-[#8a9a86]">Aggregated total</span>
+            <span className="text-[10px] text-[#8a9a86]">Live star total</span>
           </div>
         </div>
       </div>
@@ -456,10 +420,7 @@ function DashboardPage() {
                   </Link>
                   <span className="text-xs text-[#8a9a86] line-clamp-1">{repo.description}</span>
                   <span className="text-[10px] text-[#8a9a86] mt-1">
-                    SYS_STATUS:{" "}
-                    {repo.updatedDaysAgo === 0
-                      ? "Synced just now"
-                      : `Synced ${repo.updatedDaysAgo} days ago`}
+                    SYS_STATUS: Active edge tracking enabled
                   </span>
                 </div>
                 <div className="col-span-2 text-right text-xs font-semibold text-[#e2e8f0]">
@@ -498,48 +459,51 @@ const repoDetailRoute = createRoute({
   component: RepoDetailPage,
 });
 
-// Mock daily historical records for charting
-const MOCK_TRAFFIC_HISTORY = [
-  { date: "2026-05-25", views: 42, viewsUnique: 15, clones: 10, clonesUnique: 3 },
-  { date: "2026-05-26", views: 88, viewsUnique: 32, clones: 14, clonesUnique: 5 },
-  { date: "2026-05-27", views: 110, viewsUnique: 45, clones: 28, clonesUnique: 12 },
-  { date: "2026-05-28", views: 95, viewsUnique: 38, clones: 19, clonesUnique: 9 },
-  { date: "2026-05-29", views: 135, viewsUnique: 58, clones: 32, clonesUnique: 18 },
-  { date: "2026-05-30", views: 178, viewsUnique: 72, clones: 45, clonesUnique: 22 },
-  { date: "2026-05-31", views: 220, viewsUnique: 95, clones: 52, clonesUnique: 25 },
-];
-
-const MOCK_REFERRERS = [
-  { name: "github.com", count: 840, uniques: 310 },
-  { name: "google.com", count: 180, uniques: 65 },
-  { name: "hn.algolia.com", count: 120, uniques: 52 },
-  { name: "t.co (Twitter)", count: 95, uniques: 38 },
-];
-
-const MOCK_PATHS = [
-  { name: "/README.md", count: 620, uniques: 240 },
-  { name: "/docs/CONSTRAINTS.md", count: 320, uniques: 110 },
-  { name: "/src/index.ts", count: 150, uniques: 54 },
-];
-
 // fallow-ignore-next-line complexity
 function RepoDetailPage() {
   const { repoId } = useParams({ from: "/repo/$repoId" });
-  const { isAuthenticated, isLoading } = useSession();
+  const { isAuthenticated, isLoading: isSessionLoading } = useSession();
   const navigate = useNavigate();
 
   React.useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (!isSessionLoading && !isAuthenticated) {
       navigate({ to: "/" });
     }
-  }, [isLoading, isAuthenticated, navigate]);
+  }, [isSessionLoading, isAuthenticated, navigate]);
 
-  // Find repository info based on ID
+  // 1. Fetch repositories list to resolve repo ID to fullname owner/name
+  const { data: repos = [] } = useQuery({
+    queryKey: ["repos"],
+    queryFn: async () => {
+      const res = await api.api.repos.get();
+      if (res.error) throw new Error(res.error.value as string);
+      return res.data || [];
+    },
+    enabled: isAuthenticated,
+  });
+
   const repo = useMemo(() => {
-    return MOCK_REPOSITORIES.find((r) => r.id === repoId) || MOCK_REPOSITORIES[0];
-  }, [repoId]);
+    return repos.find((r) => r.id === repoId);
+  }, [repos, repoId]);
 
-  if (isLoading || !isAuthenticated) {
+  const repoFullName = repo ? `${repo.owner}/${repo.name}` : "";
+
+  // 2. Fetch daily historical records for this specific repo
+  const { data: history = [], isLoading: isHistoryLoading } = useQuery({
+    queryKey: ["history", repoFullName],
+    queryFn: async () => {
+      const res = await api.api.repos.history.get({
+        $query: { repoId: repoFullName },
+      });
+      if (res.error) {
+        throw new Error(res.error.value as string);
+      }
+      return res.data || [];
+    },
+    enabled: !!repoFullName,
+  });
+
+  if (isSessionLoading || isHistoryLoading || !repo) {
     return (
       <div className="flex-1 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
@@ -551,6 +515,19 @@ function RepoDetailPage() {
       </div>
     );
   }
+
+  // Fallback points for layout when there is no historical data yet
+  const chartData =
+    history.length > 0
+      ? history
+      : [
+          {
+            date: new Date().toISOString().substring(0, 10),
+            views: 0,
+            clones: 0,
+            stars: repo.stars,
+          },
+        ];
 
   return (
     <div className="flex-1 flex flex-col p-6 max-w-6xl mx-auto w-full gap-6">
@@ -580,18 +557,9 @@ function RepoDetailPage() {
         </div>
         <div className="flex items-center gap-6 text-xs text-[#e2e8f0]">
           <div className="flex flex-col items-end gap-0.5">
-            <span className="text-[10px] text-[#8a9a86]">STARS</span>
+            <span className="text-[10px] text-[#8a9a86]">CURRENT STARS</span>
             <span className="text-lg font-bold text-[#d98d5b] flex items-center gap-1">
               <Star size={14} className="fill-[#d98d5b] stroke-[#d98d5b]" /> {repo.stars}
-            </span>
-          </div>
-          <div className="flex flex-col items-end gap-0.5">
-            <span className="text-[10px] text-[#8a9a86]">GROWTH RATE</span>
-            <span
-              className={`text-lg font-bold ${repo.growthRate >= 0 ? "text-[#4ca679]" : "text-[#d98d5b]"} flex items-center gap-0.5`}
-            >
-              <TrendingUp size={14} /> {repo.growthRate >= 0 ? "+" : ""}
-              {repo.growthRate}%
             </span>
           </div>
         </div>
@@ -614,7 +582,7 @@ function RepoDetailPage() {
           </div>
 
           <TrafficChart
-            data={MOCK_TRAFFIC_HISTORY.map((d) => ({ date: d.date, value: d.views }))}
+            data={chartData.map((d) => ({ date: d.date, value: d.views }))}
             lineColor="#4ca679"
             gradientId="viewsGrad"
           />
@@ -635,65 +603,10 @@ function RepoDetailPage() {
           </div>
 
           <TrafficChart
-            data={MOCK_TRAFFIC_HISTORY.map((d) => ({ date: d.date, value: d.clones }))}
+            data={chartData.map((d) => ({ date: d.date, value: d.clones }))}
             lineColor="#d98d5b"
             gradientId="clonesGrad"
           />
-        </div>
-      </div>
-
-      {/* Referrers and Popular Paths Tables */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Referrers */}
-        <div className="p-6 border border-[#222930] rounded-sm bg-[#14181c] flex flex-col gap-4">
-          <div className="border-b border-[#222930] pb-2 flex justify-between items-center">
-            <span className="text-xs font-bold text-[#e2e8f0] uppercase tracking-wider">
-              [01] TOP REFERRERS
-            </span>
-            <ExternalLink size={14} className="text-[#8a9a86]" />
-          </div>
-          <div className="flex flex-col divide-y divide-[#222930] text-xs">
-            <div className="grid grid-cols-12 pb-2 text-[10px] text-[#8a9a86] font-bold uppercase tracking-wider">
-              <div className="col-span-6">Referrer Domain</div>
-              <div className="col-span-3 text-right">Views</div>
-              <div className="col-span-3 text-right">Unique</div>
-            </div>
-            {MOCK_REFERRERS.map((ref, i) => (
-              <div key={i} className="grid grid-cols-12 py-2.5 items-center">
-                <div className="col-span-6 font-bold text-[#e2e8f0]">{ref.name}</div>
-                <div className="col-span-3 text-right text-[#4ca679] font-semibold">
-                  {ref.count}
-                </div>
-                <div className="col-span-3 text-right text-[#8a9a86]">{ref.uniques}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Popular Paths */}
-        <div className="p-6 border border-[#222930] rounded-sm bg-[#14181c] flex flex-col gap-4">
-          <div className="border-b border-[#222930] pb-2 flex justify-between items-center">
-            <span className="text-xs font-bold text-[#e2e8f0] uppercase tracking-wider">
-              [02] POPULAR CONTENT PATHS
-            </span>
-            <Calendar size={14} className="text-[#8a9a86]" />
-          </div>
-          <div className="flex flex-col divide-y divide-[#222930] text-xs">
-            <div className="grid grid-cols-12 pb-2 text-[10px] text-[#8a9a86] font-bold uppercase tracking-wider">
-              <div className="col-span-6">Page Path</div>
-              <div className="col-span-3 text-right">Views</div>
-              <div className="col-span-3 text-right">Unique</div>
-            </div>
-            {MOCK_PATHS.map((path, i) => (
-              <div key={i} className="grid grid-cols-12 py-2.5 items-center">
-                <div className="col-span-6 font-bold text-[#e2e8f0] truncate pr-4">{path.name}</div>
-                <div className="col-span-3 text-right text-[#4ca679] font-semibold">
-                  {path.count}
-                </div>
-                <div className="col-span-3 text-right text-[#8a9a86]">{path.uniques}</div>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </div>

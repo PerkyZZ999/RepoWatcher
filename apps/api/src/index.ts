@@ -1,13 +1,16 @@
 import { Elysia, t } from "elysia";
 import { db, repoTrafficDaily } from "@repowatcher/db";
+import { eq, like, desc } from "drizzle-orm";
 import { auth } from "./auth";
+import { syncUserRepos, getGitHubAccessToken, syncAllUsers } from "./services/sync";
+import { log } from "evlog";
 
-// 1. Initialize ElysiaJS server
+// Initialize ElysiaJS server
 const app = new Elysia()
   // Mount BetterAuth natively to standard web request handlers
   .mount(auth.handler)
 
-  // Base Health Check endpoint with strict schema validation
+  // Base Health Check endpoint
   .get(
     "/health",
     () => ({
@@ -24,29 +27,208 @@ const app = new Elysia()
     },
   )
 
-  // Dummy analytics route to verify DB connection works from API
-  .get(
-    "/ping-db",
-    async () => {
-      // Query the daily analytics count
-      const rows = await db.select().from(repoTrafficDaily).limit(1);
+  // Retrieve aggregated repositories list
+  // fallow-ignore-next-line complexity
+  .get("/api/repos", async ({ request, set }) => {
+    // 1. Validate session
+    const session = await auth.api.getSession({
+      headers: request.headers,
+    });
+
+    if (!session || !session.user) {
+      set.status = 401;
+      return { error: "Unauthorized" };
+    }
+
+    const userId = session.user.id;
+
+    // 2. Fetch user's GitHub access token via shared service helper
+    const token = await getGitHubAccessToken(userId);
+
+    if (!token) {
+      set.status = 400;
+      return { error: "GitHub credentials not found" };
+    }
+
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "User-Agent": "RepoWatcher-API",
+    };
+
+    try {
+      // 3. Fetch fresh repos list from GitHub
+      const reposRes = await fetch("https://api.github.com/user/repos?per_page=100&type=owner", {
+        headers,
+      });
+      if (!reposRes.ok) {
+        set.status = reposRes.status;
+        return { error: `Failed to fetch from GitHub: ${reposRes.statusText}` };
+      }
+
+      const githubRepos: any[] = await reposRes.json();
+
+      // 4. Retrieve local views and clones aggregates from DB
+      const localStats = await db
+        .select()
+        .from(repoTrafficDaily)
+        .where(like(repoTrafficDaily.repoId, `${session.user.name || "%"}/%`));
+
+      // Group local aggregates by repoId
+      const aggregates = new Map<string, { views: number; clones: number }>();
+      for (const row of localStats) {
+        const existing = aggregates.get(row.repoId) || { views: 0, clones: 0 };
+        existing.views += row.views;
+        existing.clones += row.clones;
+        aggregates.set(row.repoId, existing);
+      }
+
+      // 5. Merge fresh metadata with local aggregates
+      const mergedRepos = githubRepos.map((repo) => {
+        const repoId = repo.full_name;
+        const stats = aggregates.get(repoId) || { views: 0, clones: 0 };
+
+        return {
+          id: String(repo.id),
+          owner: repo.owner.login,
+          name: repo.name,
+          description: repo.description || "No description provided.",
+          stars: repo.stargazers_count,
+          views: stats.views,
+          clones: stats.clones,
+          updatedDaysAgo: 0,
+          growthRate: 0.0,
+        };
+      });
+
+      // 6. Proactively trigger initial sync in background if no local history exists at all
+      if (localStats.length === 0 && githubRepos.length > 0) {
+        log.info("Triggering initial proactive background sync for new user", { userId });
+        syncUserRepos(userId).catch((err) => {
+          log.error("Proactive background sync failed", { userId, error: err.message });
+        });
+      }
+
+      return mergedRepos;
+    } catch (err: any) {
+      log.error("Failed in GET /api/repos", { userId, error: err.message });
+      set.status = 500;
+      return { error: "Internal server error" };
+    }
+  })
+
+  // Retrieve daily historical trend data for a single repo
+  // fallow-ignore-next-line complexity
+  .get("/api/repos/history", async ({ request, set }) => {
+    // 1. Validate session
+    const session = await auth.api.getSession({
+      headers: request.headers,
+    });
+
+    if (!session || !session.user) {
+      set.status = 401;
+      return { error: "Unauthorized" };
+    }
+
+    // Parse repository ID from query params
+    const url = new URL(request.url);
+    const repoId = url.searchParams.get("repoId");
+
+    if (!repoId) {
+      set.status = 400;
+      return { error: "Missing repoId parameter" };
+    }
+
+    // Secure check: verify the repo belongs to the logged-in user
+    const userPrefix = `${session.user.name}/`;
+    if (!repoId.startsWith(userPrefix)) {
+      set.status = 403;
+      return { error: "Forbidden: You do not own this repository" };
+    }
+
+    try {
+      // Query last 30 days of daily historical records
+      const history = await db
+        .select()
+        .from(repoTrafficDaily)
+        .where(eq(repoTrafficDaily.repoId, repoId))
+        .orderBy(desc(repoTrafficDaily.date))
+        .limit(30);
+
+      // Return sorted chronologically for chart display
+      return history.reverse().map((row) => ({
+        date: row.date,
+        views: row.views,
+        clones: row.clones,
+        stars: row.stars,
+      }));
+    } catch (err: any) {
+      log.error("Failed in GET /api/repos/history", { repoId, error: err.message });
+      set.status = 500;
+      return { error: "Internal server error" };
+    }
+  })
+
+  // Trigger an immediate manual traffic synchronization for the user
+  // fallow-ignore-next-line complexity
+  .post("/api/sync", async ({ request, set }) => {
+    // 1. Validate session
+    const session = await auth.api.getSession({
+      headers: request.headers,
+    });
+
+    if (!session || !session.user) {
+      set.status = 401;
+      return { error: "Unauthorized" };
+    }
+
+    const userId = session.user.id;
+
+    try {
+      // Execute sync service
+      const syncResult = await syncUserRepos(userId);
+      if (!syncResult.success) {
+        set.status = 500;
+        return { error: syncResult.error || "Sync failed" };
+      }
+
       return {
-        status: "ok",
-        db_rows_retrieved: rows.length,
+        status: "success",
+        reposSynced: syncResult.reposSynced,
       };
-    },
-    {
-      response: t.Object({
-        status: t.String(),
-        db_rows_retrieved: t.Numeric(),
-      }),
-    },
-  )
+    } catch (err: any) {
+      log.error("Failed in POST /api/sync", { userId, error: err.message });
+      set.status = 500;
+      return { error: "Internal server error" };
+    }
+  })
+
+  // Trigger global immediate background sync for all registered users (Admin action)
+  // fallow-ignore-next-line complexity
+  .post("/api/admin/sync-all", async ({ request, set }) => {
+    const session = await auth.api.getSession({
+      headers: request.headers,
+    });
+
+    if (!session || !session.user) {
+      set.status = 401;
+      return { error: "Unauthorized" };
+    }
+
+    try {
+      const syncResult = await syncAllUsers();
+      return syncResult;
+    } catch (err: any) {
+      log.error("Failed in POST /api/admin/sync-all", { error: err.message });
+      set.status = 500;
+      return { error: "Internal server error" };
+    }
+  })
 
   // Start the server
   .listen(3000);
 
 console.log(`🦊 Elysia API is running at http://${app.server?.hostname}:${app.server?.port}`);
 
-// 2. Export type signature for client-side Elysia Eden Treaty autocompletion
+// Export type signature for client-side Elysia Eden Treaty autocompletion
 export type App = typeof app;
