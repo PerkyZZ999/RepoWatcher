@@ -17,6 +17,7 @@ This document defines the technical, resource, and quality constraints for the R
 | **Styling** | TailwindCSS v4 + ArkUI | Medium — can migrate to CSS Modules or vanilla CSS, but requires restyling | TailwindCSS v4 has ultra-fast Rust-based build step, combined with ArkUI's clean headless UI. |
 | **Logging** | Evlog | Easy — can replace with Pino or console.log | High-performance structured logging required for observability. |
 | **Tooling** | Oxlint, Oxfmt, Fallow | Easy — can fall back to ESLint/Prettier | Fast Rust-based linting and dead-code detection are crucial for maintaining zero technical debt. |
+| **Data Validation** | Zod | Medium — Zod is deeply integrated into BetterAuth and our schema validation, but can be replaced by TypeBox or Valibot | Required for strict runtime schema checks on client inputs, server configs, and BetterAuth hooks. |
 
 ---
 

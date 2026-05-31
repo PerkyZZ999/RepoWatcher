@@ -95,7 +95,7 @@ Before any Git commit, the following command suite must be run locally:
 
 ## Decision Boundaries
 
-- **Dependency Policy**: Do not install any core NPM dependencies without checking alignment against locked ADRs. Allowed dependencies: `elysia`, `@better-auth/elysia`, `drizzle-orm`, `libsql`, `@tanstack/react-router`, `@tanstack/react-query`, `@ark-ui/react`, `@tailwindcss/vite`, `evlog`.
+- **Dependency Policy**: Do not install any core NPM dependencies without checking alignment against locked ADRs. Allowed dependencies: `elysia`, `@better-auth/elysia`, `drizzle-orm`, `libsql`, `@tanstack/react-router`, `@tanstack/react-query`, `@ark-ui/react`, `@tailwindcss/vite`, `evlog`, `zod`.
 - **Architectural Boundaries**: No serverless APIs, no alternate ORM files, no Docker server overhead.
 
 ---

@@ -24,6 +24,7 @@ All notable decision milestones and project state changes.
 | Authentication | Satisfied | BetterAuth (GitHub Provider) chosen for pre-built secure OAuth cookie session management. |
 | Code Quality | Satisfied | Oxlint, Oxfmt, and Fallow configured for ultra-fast static analysis. |
 | Observability | Satisfied | Evlog selected for structured NDJSON performance logging. |
+| Data Validation | Satisfied | Zod integrated for strict runtime type-checking and schema validations. |
 
 ### Validated Assumptions
 

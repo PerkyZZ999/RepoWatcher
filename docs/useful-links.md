@@ -94,3 +94,8 @@ This document contains official documentation, source code repository, and `llms
 ### Fallow
 - **Official Docs**: [fallow.tools/docs/](https://fallow.tools/docs/)
 - **GitHub Repository**: [fallow-tools/fallow](https://github.com/fallow-tools/fallow)
+
+### Zod
+- **Official Docs**: [zod.dev](https://zod.dev)
+- **GitHub Repository**: [colinhacks/zod](https://github.com/colinhacks/zod)
+
