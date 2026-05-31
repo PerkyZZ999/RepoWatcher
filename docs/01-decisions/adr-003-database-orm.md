@@ -11,11 +11,13 @@ We need a database to store user records, linked GitHub account metadata, and da
 ## Options Considered
 
 ### Option 1: PostgreSQL + Prisma
+
 - **Pros**: Traditional industry standard, full support for massive relational and analytical workloads.
 - **Cons**: High hosting cost, server management overhead, slow build/cold starts due to Prisma's heavy query-engine binary in serverless/edge environments.
 - **Reversibility**: Medium.
 
 ### Option 2: Turso Database (libSQL) + Drizzle ORM (Chosen)
+
 - **Pros**:
   - **Turso**: Built on libSQL (SQLite fork designed for serverless). Fast read speeds, global edge distribution, and a highly generous free tier (8GB storage).
   - **Drizzle ORM**: Extremely lightweight SQL-like ORM. Zero query-engine overhead, direct compile-to-SQL execution, and native support for Bun and SQLite/libSQL.

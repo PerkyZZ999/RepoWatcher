@@ -11,11 +11,13 @@ The frontend application needs to render a high-fidelity repository dashboard an
 ## Options Considered
 
 ### Option 1: React 18 + React Router + Context API
+
 - **Pros**: Industry-standard setup, high compatibility with pre-built component libraries.
 - **Cons**: Lacks build-time routing type-safety, manual data-fetching logic boilerplate, potential performance lags with heavy lists.
 - **Reversibility**: Medium.
 
 ### Option 2: React 19 + TanStack Router, TanStack Query, TanStack Form, and TanStack Virtual (Chosen)
+
 - **Pros**:
   - **React 19**: Bleeding-edge Concurrent features, native form actions, and advanced hook support.
   - **TanStack Router**: 100% type-safe routing, path parameters, and search parameter validation.

@@ -9,23 +9,24 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@ark-ui/react": "latest",
+    "@ark-ui/react": "5.37.0",
+    "@elysiajs/eden": "^1.4.9",
     "@repowatcher/api": "workspace:*",
-    "@tanstack/react-form": "latest",
-    "@tanstack/react-query": "latest",
-    "@tanstack/react-router": "latest",
-    "@tanstack/react-virtual": "latest",
-    "lucide-react": "latest",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "zod": "latest"
+    "@tanstack/react-form": "1.33.0",
+    "@tanstack/react-query": "5.100.14",
+    "@tanstack/react-router": "1.170.10",
+    "@tanstack/react-virtual": "3.13.26",
+    "lucide-react": "1.17.0",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "zod": "4.4.3"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.0.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "latest",
-    "typescript": "latest",
-    "vite": "latest"
+    "@tailwindcss/vite": "^4.3.0",
+    "@types/react": "^19.2.15",
+    "@types/react-dom": "^19.2.3",
+    "@typescript/native-preview": "^7.0.0-beta",
+    "@vitejs/plugin-react": "6.0.2",
+    "vite": "8.0.14"
   }
 }

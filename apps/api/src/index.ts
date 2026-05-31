@@ -13,17 +13,17 @@ const app = new Elysia()
     () => ({
       status: "ok",
       timestamp: new Date().toISOString(),
-      database: "connected"
+      database: "connected",
     }),
     {
       response: t.Object({
         status: t.String(),
         timestamp: t.String(),
-        database: t.String()
-      })
-    }
+        database: t.String(),
+      }),
+    },
   )
-  
+
   // Dummy analytics route to verify DB connection works from API
   .get(
     "/ping-db",
@@ -32,15 +32,15 @@ const app = new Elysia()
       const rows = await db.select().from(repoTrafficDaily).limit(1);
       return {
         status: "ok",
-        db_rows_retrieved: rows.length
+        db_rows_retrieved: rows.length,
       };
     },
     {
       response: t.Object({
         status: t.String(),
-        db_rows_retrieved: t.Numeric()
-      })
-    }
+        db_rows_retrieved: t.Numeric(),
+      }),
+    },
   )
 
   // Start the server

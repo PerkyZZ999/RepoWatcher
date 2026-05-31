@@ -41,19 +41,19 @@ Each decision is represented as a node. Directed edges represent the flow of con
 
 ### Load-Bearing (Hard to Reverse)
 
-| ADR | Decision | Reversal Cost |
-|-----|----------|---------------|
-| **ADR-001** | Bun Runtime + ElysiaJS Backend | **High** — Requires completely rewriting backend routes, background workers, and Eden Treaty type-sharing structures. |
-| **ADR-003** | Turso Database + Drizzle ORM | **Medium-High** — SQLite dialect queries and Drizzle schemas are highly coupled. Migrating to PostgreSQL requires swapping schemas, setting up server infrastructure, and transferring data. |
-| **ADR-004** | BetterAuth | **High** — Deeply integrated into the database schema, Elysia API session middleware, and React frontend login/profile components. |
+| ADR         | Decision                       | Reversal Cost                                                                                                                                                                                |
+| ----------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ADR-001** | Bun Runtime + ElysiaJS Backend | **High** — Requires completely rewriting backend routes, background workers, and Eden Treaty type-sharing structures.                                                                        |
+| **ADR-003** | Turso Database + Drizzle ORM   | **Medium-High** — SQLite dialect queries and Drizzle schemas are highly coupled. Migrating to PostgreSQL requires swapping schemas, setting up server infrastructure, and transferring data. |
+| **ADR-004** | BetterAuth                     | **High** — Deeply integrated into the database schema, Elysia API session middleware, and React frontend login/profile components.                                                           |
 
 ### Reversible (Can Pivot Without Major Pain)
 
-| ADR | Decision | Reversal Cost |
-|-----|----------|---------------|
-| **ADR-002** | TanStack Suite (Form/Virtual/Table) | **Medium** — Routing (TanStack Router) is hard to reverse, but state management (TanStack Query) and visual helpers (Table/Virtual) can be swapped out individually. |
-| **ADR-005** | TailwindCSS v4 + ArkUI | **Medium** — Styled at the component boundary. Swapping ArkUI for another headless library (like Radix UI) or Shadcn requires restructuring JSX markup but doesn't affect data logic. |
-| **ADR-006** | Oxlint, Oxfmt & Fallow | **Low** — Swapping out linting/formatting tools simply requires changing configuration files and script commands, leaving codebase logic completely untouched. |
+| ADR         | Decision                            | Reversal Cost                                                                                                                                                                         |
+| ----------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ADR-002** | TanStack Suite (Form/Virtual/Table) | **Medium** — Routing (TanStack Router) is hard to reverse, but state management (TanStack Query) and visual helpers (Table/Virtual) can be swapped out individually.                  |
+| **ADR-005** | TailwindCSS v4 + ArkUI              | **Medium** — Styled at the component boundary. Swapping ArkUI for another headless library (like Radix UI) or Shadcn requires restructuring JSX markup but doesn't affect data logic. |
+| **ADR-006** | Oxlint, Oxfmt & Fallow              | **Low** — Swapping out linting/formatting tools simply requires changing configuration files and script commands, leaving codebase logic completely untouched.                        |
 
 ---
 

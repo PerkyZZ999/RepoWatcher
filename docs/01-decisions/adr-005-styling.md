@@ -11,14 +11,16 @@ We need to build a visually stunning, responsive, custom-designed user interface
 ## Options Considered
 
 ### Option 1: TailwindCSS v3 + Shadcn UI (Radix UI)
+
 - **Pros**: Copy-paste components, massive community support, quick functional UI.
 - **Cons**: Generic aesthetic, heavier build size, Radix dependency overhead, lacks bespoke visual uniqueness.
 - **Reversibility**: Medium.
 
 ### Option 2: TailwindCSS v4.3 + ArkUI (Chosen)
+
 - **Pros**:
   - **TailwindCSS v4**: Written in Rust, offering sub-millisecond builds. New CSS-variable first theme setup, dynamic viewport utilities, and zero configuration files.
-  - **ArkUI**: A headless UI framework providing WAI-ARIA compliant interactions for custom elements (accordions, dropdowns, dialogs, sliders) with *zero styles*.
+  - **ArkUI**: A headless UI framework providing WAI-ARIA compliant interactions for custom elements (accordions, dropdowns, dialogs, sliders) with _zero styles_.
   - Enables creating a highly specific, customized HSL color palette, rich glassmorphism effects, and smooth micro-animations.
 - **Cons**: Requires writing all custom styling from scratch, slightly slower visual scaffolding.
 - **Reversibility**: Medium.

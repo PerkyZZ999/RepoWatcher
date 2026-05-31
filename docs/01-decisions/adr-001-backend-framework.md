@@ -11,11 +11,13 @@ We need a backend environment to securely manage GitHub OAuth credentials, store
 ## Options Considered
 
 ### Option 1: Node.js + Express
+
 - **Pros**: Industry standard, massive community, battle-tested.
 - **Cons**: Slower start times, requires extra transpiration tooling (ts-node/esbuild), lacks modern built-in features (fetch, websockets, hot-reload).
 - **Reversibility**: Hard (requires changing framework logic).
 
 ### Option 2: Bun + ElysiaJS (Chosen)
+
 - **Pros**:
   - **ElysiaJS** is designed from the ground up for Bun's HTTP engine, matching or exceeding the speed of Go/Rust frameworks.
   - Native TypeScript execution (zero config build step).
@@ -25,6 +27,7 @@ We need a backend environment to securely manage GitHub OAuth credentials, store
 - **Reversibility**: Hard (Elysia routing structure is highly specific).
 
 ### Option 3: Next.js API Routes (Serverless)
+
 - **Pros**: Single full-stack framework, simple routing.
 - **Cons**: Serverless cold starts, complex background worker/cron task setups, more expensive database connections (requires connection pooling proxies).
 - **Reversibility**: Hard.

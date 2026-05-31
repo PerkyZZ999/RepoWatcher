@@ -50,5 +50,5 @@ Proposed
 ## Amendments
 
 | Date | Amendment | Reason |
-|------|-----------|--------|
-| | | |
+| ---- | --------- | ------ |
+|      |           |        |

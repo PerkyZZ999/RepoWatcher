@@ -63,7 +63,7 @@ export const repoTrafficDaily = sqliteTable(
   (table) => ({
     // Enforce 1 metric row per repository per day, ensuring conflict updates work seamlessly
     repoDateUnique: unique("repo_date_unique").on(table.repoId, table.date),
-  })
+  }),
 );
 
 // Types

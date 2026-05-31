@@ -6,15 +6,18 @@ This document acts as a static snapshot of the project idea, constraints, and su
 
 ## 1. Project Idea & MVP Scope
 
-*(Copied from README.md)*
+_(Copied from README.md)_
 
 ### Problem Statement
+
 Developers and open-source maintainers want to track the reach, growth, and audience of their repositories. However, GitHub only stores traffic data (views, clones, referrers, popular paths) for the **last 14 days**. Once that window passes, historical insights are lost forever. Additionally, viewing these metrics for multiple repositories requires navigating to the individual settings page of each repository one by one, which is highly time-consuming and tedious.
 
 ### Core Value Proposition
+
 RepoWatcher connects securely to your GitHub account and aggregates all your repository insights into a single dashboard, automatically backing up traffic data daily to Turso so you retain a **lifetime history** of views, clones, referrers, and stars, visualized through gorgeous, high-performance charts.
 
 ### MVP Scope
+
 1. **GitHub OAuth & Authentication**: Secure user onboarding and authentication using BetterAuth with the GitHub provider.
 2. **Unified Insights Dashboard**: A single-page dashboard displaying aggregated stats across all repositories (total views, clones, referrer list, popular paths, and star counts) with search and filtering.
 3. **Repository Detail Page**: A dedicated page for each repository showing interactive, long-term historical charts (views, clones, stars trend over time) powered by React 19, TailwindCSS v4, and ArkUI.
@@ -25,31 +28,31 @@ RepoWatcher connects securely to your GitHub account and aggregates all your rep
 
 ## 2. Measurable Success Criteria
 
-| # | Criterion | Target | Measurement Method |
-|---|-----------|--------|-------------------|
-| 1 | Onboarding Speed | < 30 seconds | Time from hitting landing page to viewing OAuth-linked repos. |
-| 2 | High API Performance | p95 < 150ms | API endpoint response time monitored via Evlog. |
-| 3 | Fast Client Load Time | LCP < 1.2s | Client bundle loading and rendering measured in Chrome DevTools. |
-| 4 | No Data Loss | 100% daily retention | Database verification that cron sync successfully records metrics daily. |
-| 5 | Clean Codebase | 0 linter errors | Code verified with Oxlint, formatted with Oxfmt, and audited with Fallow. |
+| #   | Criterion             | Target               | Measurement Method                                                        |
+| --- | --------------------- | -------------------- | ------------------------------------------------------------------------- |
+| 1   | Onboarding Speed      | < 30 seconds         | Time from hitting landing page to viewing OAuth-linked repos.             |
+| 2   | High API Performance  | p95 < 150ms          | API endpoint response time monitored via Evlog.                           |
+| 3   | Fast Client Load Time | LCP < 1.2s           | Client bundle loading and rendering measured in Chrome DevTools.          |
+| 4   | No Data Loss          | 100% daily retention | Database verification that cron sync successfully records metrics daily.  |
+| 5   | Clean Codebase        | 0 linter errors      | Code verified with Oxlint, formatted with Oxfmt, and audited with Fallow. |
 
 ---
 
 ## 3. Project Constraints
 
-*(Copied from docs/CONSTRAINTS.md)*
+_(Copied from docs/CONSTRAINTS.md)_
 
 ### Technical Constraints
 
-* **Runtime Environment**: Bun (native runtime, native workspaces)
-* **Backend Framework**: ElysiaJS
-* **Frontend Framework**: React 19
-* **Routing & State**: TanStack Router, Query, Form, Virtual
-* **Database**: Turso (libSQL/SQLite)
-* **Authentication**: BetterAuth (GitHub Provider)
-* **Styling**: TailwindCSS v4 + ArkUI
-* **Logging**: Evlog
-* **Tooling**: Oxlint, Oxfmt, Fallow
+- **Runtime Environment**: Bun (native runtime, native workspaces)
+- **Backend Framework**: ElysiaJS
+- **Frontend Framework**: React 19
+- **Routing & State**: TanStack Router, Query, Form, Virtual
+- **Database**: Turso (libSQL/SQLite)
+- **Authentication**: BetterAuth (GitHub Provider)
+- **Styling**: TailwindCSS v4 + ArkUI
+- **Logging**: Evlog
+- **Tooling**: Oxlint, Oxfmt, Fallow
 
 ### Hard Constraints (Non-Negotiable)
 

@@ -11,11 +11,13 @@ We need strict observability (logging, request latency, database checks) to trac
 ## Options Considered
 
 ### Option 1: Winston/Pino (Logging) + ESLint/Prettier (Linting)
+
 - **Pros**: Standard setups, massive rulesets, high ecosystem compatibility.
 - **Cons**: Slower execution. ESLint and Prettier can take several seconds to run, dragging down developer feedback cycles. Logging libraries can be bulky.
 - **Reversibility**: Easy.
 
 ### Option 2: Evlog, Oxlint & Oxfmt, and Fallow (Chosen)
+
 - **Pros**:
   - **Evlog**: Modern high-performance structured logging, printing clean NDJSON logs for request/response metrics, server operations, and background jobs.
   - **Oxlint / Oxfmt**: Written in Rust, running 50-100x faster than ESLint. Instantly scans and formats files in sub-milliseconds.

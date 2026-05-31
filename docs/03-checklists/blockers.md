@@ -4,12 +4,12 @@ This document tracks active and resolved development blockers. It is updated dur
 
 ## Active
 
-| # | Blocker | Raised By | Date | Impact | Resolution Plan |
-|---|---------|-----------|------|--------|-----------------|
-| | | | | | |
+| #   | Blocker | Raised By | Date | Impact | Resolution Plan |
+| --- | ------- | --------- | ---- | ------ | --------------- |
+|     |         |           |      |        |                 |
 
 ## Resolved
 
-| # | Blocker | Date Raised | Date Resolved | Resolution |
-|---|---------|-------------|---------------|------------|
-| | | | | |
+| #   | Blocker | Date Raised | Date Resolved | Resolution |
+| --- | ------- | ----------- | ------------- | ---------- |
+|     |         |             |               |            |

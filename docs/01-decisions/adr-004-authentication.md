@@ -11,11 +11,13 @@ Users must securely log in and link their GitHub accounts to RepoWatcher. We nee
 ## Options Considered
 
 ### Option 1: Custom OAuth Flow and Session JWTs
+
 - **Pros**: Zero dependencies, absolute control over every cookie, header, and route.
 - **Cons**: High security risk, high development time, manually managing refresh tokens, token encryption, and database session cleanups.
 - **Reversibility**: Hard.
 
 ### Option 2: BetterAuth with GitHub Provider (Chosen)
+
 - **Pros**:
   - Highly secure, modern, framework-agnostic TypeScript authentication.
   - Native integration with ElysiaJS and React out of the box.
@@ -25,6 +27,7 @@ Users must securely log in and link their GitHub accounts to RepoWatcher. We nee
 - **Reversibility**: Hard (deeply couples auth endpoints and database structure).
 
 ### Option 3: Auth.ts (formerly NextAuth)
+
 - **Pros**: Standard library, massive ecosystem.
 - **Cons**: Poor integration with ElysiaJS and Bun runtimes, complex session validation outside Next.js contexts.
 - **Reversibility**: Hard.

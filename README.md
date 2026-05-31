@@ -25,6 +25,7 @@ The minimum viable version must include:
 5. **Observability & Health Check**: Beautiful structured server-side and client-side logging using [Evlog](https://www.evlog.dev).
 
 ### Explicitly out of scope for MVP:
+
 - Advanced AI-powered repo analysis or issue/PR sentiment analysis.
 - Multi-user teams or collaborative workspace permissions (individual accounts only for MVP).
 - Automated sharing to Twitter/Mastodon/LinkedIn.
@@ -32,13 +33,13 @@ The minimum viable version must include:
 
 ## Success Criteria
 
-| # | Criterion | Target | Measurement Method |
-|---|-----------|--------|-------------------|
-| 1 | Onboarding Speed | < 30 seconds | Time from hitting landing page to viewing OAuth-linked repos. |
-| 2 | High API Performance | p95 < 150ms | API endpoint response time monitored via Evlog. |
-| 3 | Fast Client Load Time | LCP < 1.2s | Client bundle loading and rendering measured in Chrome DevTools. |
-| 4 | No Data Loss | 100% daily retention | Database verification that cron sync successfully records metrics daily. |
-| 5 | Clean Codebase | 0 linter errors | Code verified with Oxlint, formatted with Oxfmt, and audited with Fallow. |
+| #   | Criterion             | Target               | Measurement Method                                                        |
+| --- | --------------------- | -------------------- | ------------------------------------------------------------------------- |
+| 1   | Onboarding Speed      | < 30 seconds         | Time from hitting landing page to viewing OAuth-linked repos.             |
+| 2   | High API Performance  | p95 < 150ms          | API endpoint response time monitored via Evlog.                           |
+| 3   | Fast Client Load Time | LCP < 1.2s           | Client bundle loading and rendering measured in Chrome DevTools.          |
+| 4   | No Data Loss          | 100% daily retention | Database verification that cron sync successfully records metrics daily.  |
+| 5   | Clean Codebase        | 0 linter errors      | Code verified with Oxlint, formatted with Oxfmt, and audited with Fallow. |
 
 ## Constraints
 
