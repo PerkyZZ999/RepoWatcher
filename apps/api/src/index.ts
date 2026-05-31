@@ -1,8 +1,12 @@
 import { Elysia, t } from "elysia";
 import { db, repoTrafficDaily } from "@repowatcher/db";
+import { auth } from "./auth";
 
 // 1. Initialize ElysiaJS server
 const app = new Elysia()
+  // Mount BetterAuth natively to standard web request handlers
+  .mount(auth.handler)
+
   // Base Health Check endpoint with strict schema validation
   .get(
     "/health",
