@@ -108,3 +108,12 @@ This document contains official documentation, source code repository, and `llms
 - **Official Docs**: [zod.dev](https://zod.dev)
 - **GitHub Repository**: [colinhacks/zod](https://github.com/colinhacks/zod)
 
+---
+
+## 6. GitHub APIs & Services
+
+### GitHub REST & Traffic APIs
+- **Official Docs**: [GitHub Developer Docs](https://docs.github.com)
+- **LLM Context**: [docs.github.com/llms.txt](https://docs.github.com/llms.txt)
+
+

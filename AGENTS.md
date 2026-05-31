@@ -2,6 +2,9 @@
 
 This document governs how AI agents and developer tools write code for the **RepoWatcher** repository. It contains actionable rules, monorepo architectures, setup steps, and quality gates derived from accepted architectural decisions (ADRs).
 
+> [!IMPORTANT]
+> **Documentation Index**: AI agents must refer to [docs/useful-links.md](docs/useful-links.md) to access the official documentation, repository, and developer `llms.txt` contexts for all libraries, databases, runtimes, and APIs in the RepoWatcher tech stack.
+
 ---
 
 ## 1. Project Overview
