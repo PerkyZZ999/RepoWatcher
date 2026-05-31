@@ -8,8 +8,8 @@ Generated from locked ADRs. This is a living document — update items as work p
 
 | # | Task | ADR | Done Criterion | Blockers | Status |
 |---|------|-----|----------------|----------|--------|
-| **1.1** | Configure Bun Workspace | ADR-001 | Create `package.json` with workspace configuration (`apps/web`, `apps/api`, `packages/db`). | None | [ ] |
-| **1.2** | Install Core Tooling & Scripts | ADR-006 | Install `oxlint`, `@oxc-project/oxfmt`, `fallow`, and set up pre-commit workspace scripts. | None | [ ] |
+| **1.1** | Configure Bun Workspace | ADR-001 | Create `package.json` with workspace configuration (`apps/web`, `apps/api`, `packages/db`). | None | [x] |
+| **1.2** | Install Core Tooling & Scripts | ADR-006 | Install `oxlint`, `oxfmt`, `fallow`, and set up pre-commit workspace scripts. | None | [x] |
 | **1.3** | Initialize Turso & Drizzle Layer | ADR-003 | Create `packages/db`, write the Drizzle schema, configure local SQLite migration pipelines. | None | [ ] |
 | **1.4** | Scaffold Elysia Backend | ADR-001 | Initialize `apps/api` with Bun `Bun.serve` and Elysia route schema validation. | 1.1 | [ ] |
 | **1.5** | Configure BetterAuth Server | ADR-004 | Configure Drizzle adapter, GitHub OAuth variables, and BetterAuth server instance. | 1.3, 1.4 | [ ] |
