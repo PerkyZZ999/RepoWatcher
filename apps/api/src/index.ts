@@ -21,6 +21,54 @@ const app = new Elysia()
     }
   })
 
+  // QA Test Mode Session Interceptors delegated to better-auth when not in QA mode
+  .get("/api/auth/get-session", async ({ request }) => {
+    if (process.env.QA_TEST_MODE === "true") {
+      const cookieHeader = request.headers.get("cookie") || "";
+      if (cookieHeader.includes("qa_session=true")) {
+        return {
+          user: {
+            id: "mock-user-id",
+            name: "PerkyZZ999",
+            email: "developer@repowatcher.dev",
+            emailVerified: true,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            image: "https://github.com/identicons/guest.png",
+          },
+          session: {
+            id: "mock-session-id",
+            userId: "mock-user-id",
+            expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString(),
+            token: "mock-session-token",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+        };
+      }
+      return null;
+    }
+    return auth.handler(request);
+  })
+
+  .get("/api/auth/login/github", async ({ request, set, redirect }) => {
+    if (process.env.QA_TEST_MODE === "true") {
+      const url = new URL(request.url);
+      const callbackURL = url.searchParams.get("callbackURL") || "/dashboard";
+      set.headers["Set-Cookie"] = "qa_session=true; Path=/; SameSite=Lax";
+      return redirect(callbackURL);
+    }
+    return auth.handler(request);
+  })
+
+  .post("/api/auth/sign-out", async ({ request, set }) => {
+    if (process.env.QA_TEST_MODE === "true") {
+      set.headers["Set-Cookie"] = "qa_session=; Path=/; Max-Age=0; SameSite=Lax";
+      return { success: true };
+    }
+    return auth.handler(request);
+  })
+
   // Base Health Check endpoint
   .get(
     "/health",
@@ -42,11 +90,36 @@ const app = new Elysia()
   // fallow-ignore-next-line complexity
   .get("/api/repos", async ({ request, set }) => {
     // 1. Validate session
-    const session = await auth.api
+    let session = await auth.api
       .getSession({
         headers: request.headers,
       })
       .catch(() => null);
+
+    // QA Test Mode bypass: simulate an active user session using browser cookies
+    if (process.env.QA_TEST_MODE === "true") {
+      const cookieHeader = request.headers.get("cookie") || "";
+      if (cookieHeader.includes("qa_session=true")) {
+        session = {
+          user: {
+            id: "mock-user-id",
+            name: "PerkyZZ999",
+            email: "developer@repowatcher.dev",
+            emailVerified: true,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+          session: {
+            id: "mock-session-id",
+            userId: "mock-user-id",
+            expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30),
+            token: "mock-session-token",
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+        };
+      }
+    }
 
     if (!session || !session.user) {
       set.status = 401;
@@ -59,6 +132,45 @@ const app = new Elysia()
     const token = await getGitHubAccessToken(userId);
 
     if (!token) {
+      if (process.env.QA_TEST_MODE === "true" && userId === "mock-user-id") {
+        return [
+          {
+            id: "repowatcher",
+            owner: "PerkyZZ999",
+            name: "RepoWatcher",
+            description:
+              "Lifetime analytics dashboard for your GitHub repositories. Edge-native SQLite storage.",
+            stars: 42,
+            views: 1280,
+            clones: 340,
+            updatedDaysAgo: 0,
+            growthRate: 15.4,
+          },
+          {
+            id: "elysia-eden",
+            owner: "PerkyZZ999",
+            name: "elysia-eden-demo",
+            description: "100% type-safe RPC treaty between Elysia backend and Vite client.",
+            stars: 12,
+            views: 450,
+            clones: 95,
+            updatedDaysAgo: 1,
+            growthRate: 8.2,
+          },
+          {
+            id: "tsgo",
+            owner: "PerkyZZ999",
+            name: "tsgo-check",
+            description:
+              "Go-based TypeScript 7.0 compiler check runner for high-performance builds.",
+            stars: 188,
+            views: 4590,
+            clones: 1210,
+            updatedDaysAgo: 0,
+            growthRate: 24.1,
+          },
+        ];
+      }
       set.status = 400;
       return { error: "GitHub credentials not found" };
     }
@@ -134,11 +246,36 @@ const app = new Elysia()
   // fallow-ignore-next-line complexity
   .get("/api/repos/history", async ({ request, set }) => {
     // 1. Validate session
-    const session = await auth.api
+    let session = await auth.api
       .getSession({
         headers: request.headers,
       })
       .catch(() => null);
+
+    // QA Test Mode bypass: simulate active user session using browser cookies
+    if (process.env.QA_TEST_MODE === "true") {
+      const cookieHeader = request.headers.get("cookie") || "";
+      if (cookieHeader.includes("qa_session=true")) {
+        session = {
+          user: {
+            id: "mock-user-id",
+            name: "PerkyZZ999",
+            email: "developer@repowatcher.dev",
+            emailVerified: true,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+          session: {
+            id: "mock-session-id",
+            userId: "mock-user-id",
+            expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30),
+            token: "mock-session-token",
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+        };
+      }
+    }
 
     if (!session || !session.user) {
       set.status = 401;
@@ -169,6 +306,27 @@ const app = new Elysia()
         .where(eq(repoTrafficDaily.repoId, repoId))
         .orderBy(desc(repoTrafficDaily.date))
         .limit(30);
+
+      // QA Test Mode: generate standard historical records for chart rendering when SQLite table is empty
+      if (
+        history.length === 0 &&
+        process.env.QA_TEST_MODE === "true" &&
+        session.user.id === "mock-user-id"
+      ) {
+        const mockHistory = [];
+        for (let i = 14; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const dateStr = d.toISOString().substring(0, 10);
+          mockHistory.push({
+            date: dateStr,
+            views: Math.floor(50 + Math.random() * 80 + (14 - i) * 5),
+            clones: Math.floor(10 + Math.random() * 20 + (14 - i) * 2),
+            stars: Math.floor(30 + (14 - i)),
+          });
+        }
+        return mockHistory;
+      }
 
       // Return sorted chronologically for chart display
       return history.reverse().map((row) => ({
