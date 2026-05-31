@@ -8,8 +8,8 @@ This document contains official documentation, source code repository, and `llms
 
 ### TypeScript 7.0 (Beta)
 - **Official Announcement**: [TypeScript 7.0 Beta Blog Post](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0-beta/)
-- **Official Repo for TypeScript-Go**: [TypeScript-Go Repository / Blog Announcement](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0-beta/)
 - **Native Preview Package**: [@typescript/native-preview (tsgo)](https://www.npmjs.com/package/@typescript/native-preview)
+- **GitHub Repository**: [microsoft/typescript-go](https://github.com/microsoft/typescript-go)
 
 ---
 
