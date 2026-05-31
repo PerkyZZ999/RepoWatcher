@@ -47,12 +47,12 @@ Generated from locked ADRs. This is a living document — update items as work p
 
 ## Phase 4: Polish & Deploy
 
-| #       | Task                       | ADR       | Done Criterion                                                                                | Blockers | Status |
-| ------- | -------------------------- | --------- | --------------------------------------------------------------------------------------------- | -------- | ------ |
-| **4.1** | Centralized Error Handling | AGENTS.md | Wrap Elysia routing and React queries in clean UI error boundaries showing friendly messages. | Phase 3  | [x]    |
-| **4.2** | Evlog Observability Logs   | ADR-006   | Verify clean NDJSON production output capturing request counts and cron sync performance.     | Phase 3  | [x]    |
-| **4.3** | Final Production Build     | ADR-001   | Compile Vite frontend static assets and Bun API server, testing production execution.         | Phase 3  | [x]    |
-| **4.4** | Headless Browser Refinement| AGENTS.md | Review visual styling, spacing, responsive layouts and charts with Selenium headless audits.  | Phase 3  | [x]    |
+| #       | Task                        | ADR       | Done Criterion                                                                                | Blockers | Status |
+| ------- | --------------------------- | --------- | --------------------------------------------------------------------------------------------- | -------- | ------ |
+| **4.1** | Centralized Error Handling  | AGENTS.md | Wrap Elysia routing and React queries in clean UI error boundaries showing friendly messages. | Phase 3  | [x]    |
+| **4.2** | Evlog Observability Logs    | ADR-006   | Verify clean NDJSON production output capturing request counts and cron sync performance.     | Phase 3  | [x]    |
+| **4.3** | Final Production Build      | ADR-001   | Compile Vite frontend static assets and Bun API server, testing production execution.         | Phase 3  | [x]    |
+| **4.4** | Headless Browser Refinement | AGENTS.md | Review visual styling, spacing, responsive layouts and charts with Selenium headless audits.  | Phase 3  | [x]    |
 
 ---
 

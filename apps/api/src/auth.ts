@@ -8,6 +8,12 @@ export const auth = betterAuth({
     provider: "sqlite",
   }),
 
+  // Base URL for session redirects and callbacks
+  baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+
+  // Trusted origins to allow cross-origin requests from front-end dev ports
+  trustedOrigins: ["http://localhost:5173", "http://localhost:3000"],
+
   // Automatically encrypt sensitive OAuth tokens in the database
   account: {
     encryptOAuthTokens: true,
