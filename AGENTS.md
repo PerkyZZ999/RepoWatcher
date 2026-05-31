@@ -1,108 +1,118 @@
 # AGENTS.md — Project Coding Constitution
 
-> This file governs how AI agents write code for this project.
-> It overrides general knowledge with project-specific rules derived from
-> locked architectural decisions (ADRs).
+This document governs how AI agents and developer tools write code for the **RepoWatcher** repository. It contains actionable rules, monorepo architectures, setup steps, and quality gates derived from accepted architectural decisions (ADRs).
 
 ---
 
-## Tech Stack Rules
+## 1. Project Overview
 
-### 1. Core Framework & API
-- **Use**: Bun v1.3+ and ElysiaJS v1.1+ (Monorepo Workspace structure)
-- **Style**: REST API backend with Elysia, frontend SPA with React 19
-- **Type Safety**: Elysia **Eden Treaty** for 100% end-to-end client-server type sharing
-- **Never use**: Express, NestJS, Next.js, or serverless route frameworks
-- **Rationale**: [ADR-001](docs/01-decisions/adr-001-backend-framework.md)
+RepoWatcher is a full-stack, edge-native repository insights application designed to bypass GitHub's 14-day traffic retention limit. It links a user's GitHub account and persistently stores daily view and clone data, rendering a highly technical, minimalist dashboard.
 
-### 2. Frontend, Routing & State
-- **Use**: React 19 + TanStack Router (v1) + TanStack Query (v5) + TanStack Form (v0) + TanStack Virtual
-- **Data Loaders**: Utilize TanStack Router `loader` properties mapped directly to TanStack Query pre-fetches
-- **State Caching**: Configure TanStack Query with `staleTime: 300000` (5 minutes) for all server state
-- **Never use**: React Router, standard Context API for data fetching, or heavy non-virtualized lists
-- **Rationale**: [ADR-002](docs/01-decisions/adr-002-frontend-routing.md)
+### Core Architecture (Bun Monorepo Workspaces)
+*   `apps/web`: React 19 single-page application powered by Vite, TailwindCSS v4.3, and ArkUI headless components.
+*   `apps/api`: ElysiaJS REST backend running natively on Bun, managing BetterAuth cookies and daily background sync workers.
+*   `packages/db`: Shared schema and database client using Drizzle ORM connecting to Turso Database (libSQL).
 
-### 3. Database & ORM
-- **Use**: Turso Database (libSQL) + Drizzle ORM
-- **Local Dev**: Local SQLite file (`local.db`)
-- **Query Writing**: Use Drizzle ORM schemas. Write SQL transactions (`db.transaction`) for all bulk operations
-- **Never use**: PostgreSQL, Prisma, raw SQL strings (unless writing custom SQLite upsert conditions in migrations)
-- **Rationale**: [ADR-003](docs/01-decisions/adr-003-database-orm.md)
-
-### 4. Authentication
-- **Use**: BetterAuth (GitHub Provider)
-- **Session Style**: Secure, encrypted HTTP-only cookie-based sessions managed by Elysia middleware
-- **Credentials**: Access tokens stored securely and encrypted in the Turso `account` table
-- **Never use**: Auth.ts / NextAuth, custom JWT session implementations
-- **Rationale**: [ADR-004](docs/01-decisions/adr-004-authentication.md)
-
-### 5. Styling
-- **Use**: TailwindCSS v4.3 + ArkUI (Headless Components)
-- **Tokens**: Custom HSL color palettes and modern glassmorphism utility classes defined inside `index.css`
-- **Never use**: Pre-styled Shadcn UI (Radix), TailwindCSS v3
-- **Rationale**: [ADR-005](docs/01-decisions/adr-005-styling.md)
-
-### 6. Tooling & Observability
-- **Use**: Evlog (structured NDJSON logs), Oxlint & Oxfmt (Rust-based linter/formatter), Fallow (dead code detector)
-- **Never use**: `console.log` in production, standard Prettier or slow ESLint setups
-- **Rationale**: [ADR-006](docs/01-decisions/adr-006-observability-tooling.md)
+### Type Safety Model
+We use Elysia **Eden Treaty** for 100% end-to-end type sharing. The React client (`apps/web`) directly imports the Elysia route type signature from the server (`apps/api`) to achieve complete autocompletion and compile-time API validation.
 
 ---
 
-## Code Patterns
+## 2. Setup & Development Commands
 
-### 1. SQLite Metric Sync Upsert Pattern
-* **Rule**: Daily cron fetches of views and clones must use **conditional SQL upsert structures**. Since views and clones may be synced separately, you **must not** overwrite one metric with `0` or `null` when updating the other.
-* **SQL Pattern**:
-  ```sql
-  INSERT INTO repo_traffic_daily (repo_id, date, views, clones)
-  VALUES (?, ?, ?, ?)
-  ON CONFLICT(repo_id, date) DO UPDATE SET
-    views = CASE WHEN excluded.views > 0 THEN excluded.views ELSE repo_traffic_daily.views END,
-    clones = CASE WHEN excluded.clones > 0 THEN excluded.clones ELSE repo_traffic_daily.clones END
-  ```
-* **Rationale**: Validated during spike-validation (`spike/github-traffic-api` findings).
+AI agents must utilize these exact Bun scripts to manage the monorepo workspace:
 
-### 2. Elysia Route Schema Validation
-* **Rule**: All Elysia route input and output schemas must utilize TypeBox (Elysia's default `t` validator) to ensure strict runtime shape checks.
-* **Eden Client Integration**: Share the Elysia type signature (e.g. `export type App = typeof app`) for direct Eden client import in the React app.
-
-### 3. Evlog Structured Logging
-* **Rule**: Server HTTP operations, worker sync events, database exceptions, and OAuth callbacks must be logged using structured NDJSON format via Evlog.
-* **Schema**: Logs must contain `action`, `status`, `durationMs`, and `error` keys where appropriate.
+*   **Install Dependencies**: `bun install`
+*   **Run Local Dev Suite**: `bun run dev` (Triggers concurrent dev servers for both frontend and API)
+*   **Targeted Package Run**:
+    *   Start API Server: `bun --filter api dev`
+    *   Start Web Client: `bun --filter web dev`
+*   **Format Check**: `bun run format:check` (Triggers Oxfmt check)
+*   **Linter Check**: `bun run lint` (Triggers Oxlint static analysis)
+*   **Dead Code Check**: `bun run clean:check` (Triggers Fallow unused export scan)
+*   **TypeScript Compilation**: `bun run typecheck` (Triggers `tsc --noEmit`)
 
 ---
 
-## Quality Gates
+## 3. Database Layer & Migration Rules
 
-### 1. Type Safety
-- Strict TypeScript compiler mode is **enabled**.
-- Use of `any` types is **strictly forbidden**. Explicit types or generic parameters are required.
-- Runtime schemas required for all backend request payloads, parameters, and query arguments.
+*   **ORM**: Drizzle ORM (`drizzle-orm`)
+*   **Client**: libSQL client (`@libsql/client`) pointing to a local SQLite file (`local.db`) in development, and remote Turso cloud in production.
+*   **Generation**: `bun --filter db db:generate` (Generates Drizzle SQL migrations)
+*   **Migration**: `bun --filter db db:migrate` (Applies migration script to local/cloud database)
 
-### 2. Pre-Commit Verification
-Before any Git commit, the following command suite must be run locally:
-1. `bun run lint` (triggering Oxlint)
-2. `bun run format:check` (triggering Oxfmt checks)
-3. `bun run clean:check` (triggering Fallow dead-code analysis)
-4. `bun run typecheck` (triggering standard `tsc --noEmit` check)
-
-### 3. Performance Budget
-- **API Response Latency**: p95 < 150ms for all Elysia routing endpoints.
-- **Client Render Speed**: Initial loading Core Web Vitals LCP < 1.2s.
-
----
-
-## Decision Boundaries
-
-- **Dependency Policy**: Do not install any core NPM dependencies without checking alignment against locked ADRs. Allowed dependencies: `elysia`, `@better-auth/elysia`, `drizzle-orm`, `libsql`, `@tanstack/react-router`, `@tanstack/react-query`, `@ark-ui/react`, `@tailwindcss/vite`, `evlog`, `zod`.
-- **Architectural Boundaries**: No serverless APIs, no alternate ORM files, no Docker server overhead.
+### SQLite Metrics Sync Upsert Pattern
+To prevent a views-only or clones-only background sync from wiping out the alternate metric, you **must always** use conditional SQL updates in Drizzle/SQLite.
+```sql
+INSERT INTO repo_traffic_daily (repo_id, date, views, clones)
+VALUES (?, ?, ?, ?)
+ON CONFLICT(repo_id, date) DO UPDATE SET
+  views = CASE WHEN excluded.views > 0 THEN excluded.views ELSE repo_traffic_daily.views END,
+  clones = CASE WHEN excluded.clones > 0 THEN excluded.clones ELSE repo_traffic_daily.clones END
+```
+*   **Rule**: Never overwrite view or clone values with `0` or `null` during single-metric synchronization loops.
 
 ---
 
-## Revisit Triggers
+## 4. Code Style & Technical Guidelines
 
-Escalate to the user and flag for ADR amendment if:
-1. SQLite daily traffic metrics aggregations result in write bottleneck queues (approaching >20 concurrent write-locks).
-2. React 19 exhibits persistent typing incompatibilities with ArkUI or TanStack Router that cannot be resolved with native type declaration overrides.
-3. Evlog traces highlight rate limits being exhausted on user repos, requiring token-pooling design revisions.
+### TypeScript strict-mode Enforcements
+*   `strict: true` is enabled in `tsconfig.json`.
+*   The use of `any` types is **strictly forbidden**. Every input parameter, function signature, and object shape must be explicitly typed.
+
+### Runtime Schema Validations
+*   **API Payloads**: All Elysia route input (`body`, `query`, `params`) and output response shapes must utilize TypeBox validators (`t.Object`) or **Zod** schema parses.
+*   **Validation Rules**: Always use **Zod** (`z.object`) for server configuration environment loads, BetterAuth callback hooks, and client-side form validations (using `TanStack Form`).
+
+### Code Quality Gates
+Before proposing a commit, the following pre-commit commands must pass with **zero warnings/errors**:
+1.  `bun run lint` (Oxlint scan)
+2.  `bun run format:check` (Oxfmt validation)
+3.  `bun run clean:check` (Fallow dead-code audit)
+4.  `bun run typecheck` (TypeScript compile check)
+
+---
+
+## 5. UI/UX & Styling Guidelines (Zen Forest Copper)
+
+All frontend modifications must follow the styling rules outlined in [docs/DESIGN.md](docs/DESIGN.md) and respect the `craft-beautiful-frontend` directives.
+
+### Theme Palette (Strict Earth-Tones)
+*   **Background**: Slate Obsidian (`#0d0f11`)
+*   **Surface Containers**: Rich Charcoal (`#14181c`)
+*   **Dividers & Borders**: Dark Slate (`#222930`)
+*   **Primary Highlight**: Forest Jade Green (`#4ca679`) (Views, growth, active synchronization)
+*   **Secondary Highlight**: Warm Copper (`#d98d5b`) (Clones, stars, interaction warnings)
+*   **Primary Text**: Soft White (`#e2e8f0`)
+*   **Secondary Text**: Sage/Moss Gray (`#8a9a86`)
+*   **Rule**: Never introduce generic AI colors (neon purples, glowing blues, hot pinks). Keep the interface technical, minimalist, and grounded.
+
+### Spacing & Shapes
+*   Enforce a strict **8pt Grid system** (`4px`, `8px`, `16px`, `24px`, `32px` spacing).
+*   Border radius: `4px` for interactive inputs/buttons (sharp, technical feel) and `8px` for structural cards/chart panels.
+
+### Icons & Glyphography
+*   **Standard Glyphs**: Always use the **`lucide-react`** package for standard dashboard widgets, trend graphs, stars, and navigation. Enforce cohesive stroke weights: `strokeWidth={1.5}` or `strokeWidth={2}`.
+*   **Brand Logotypes**: For third-party brand integrations (such as the GitHub logo, git branch icons, etc.), utilize native inline SVGs or specific **Nerd Font** CSS/Unicode glyphs (e.g. `nf-fa-github`) to maintain a clean terminal-emulator vibe.
+
+---
+
+## 6. Monorepo Dependency Policy
+
+AI agents are forbidden from installing arbitrary NPM dependencies. Only the following core packages are approved in `package.json`:
+
+*   **Backend**: `elysia`, `@better-auth/elysia`, `zod`, `evlog`
+*   **Database**: `drizzle-orm`, `@libsql/client`
+*   **Frontend**: `react` (v19), `@tanstack/react-router`, `@tanstack/react-query`, `@tanstack/react-form`, `@tanstack/react-virtual`, `@ark-ui/react`, `lucide-react`
+*   **Tooling**: `oxlint`, `@oxc-project/oxfmt`, `fallow`
+
+Any other dependency request requires a formal architecture review.
+
+---
+
+## 7. Revisit Triggers & Escalations
+
+AI agents must immediately escalate and flag for ADR review if:
+1.  SQLite daily metric syncs suffer from database locking latency exceeding 150ms.
+2.  React 19 yields persistent typing incompatibilities with ArkUI or TanStack Router that cannot be bypassed with standard declarations.
+3.  Evlog structured logs reveal user access tokens failing decryption or session verification timeouts.

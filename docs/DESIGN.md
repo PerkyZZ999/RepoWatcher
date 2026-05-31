@@ -74,9 +74,9 @@ Our color system, **Zen Forest Copper**, is a carefully calibrated palette that 
 
 ---
 
-## 3. Typography
+## 3. Typography & Icons
 
-RepoWatcher uses a technical, code-editor-inspired monospace typography system.
+RepoWatcher uses a technical, code-editor-inspired monospace typography system, combined with high-fidelity technical icons.
 
 *   **Primary Typeface**: `Geist Mono` or `JetBrains Mono` as the primary font family, falling back to system monospace.
 *   **Scale**:
@@ -86,6 +86,8 @@ RepoWatcher uses a technical, code-editor-inspired monospace typography system.
     *   `20px` (Card headers, repository titles, section divisions).
     *   `24px` (Aggregated total counts, landing headers).
 *   **Line Heights**: Standardized at `1.5×` for body elements to ensure readability, and `1.2×` for header blocks to keep typography tight and structured.
+*   **Standard Glyphs & Icons**: We use the **`lucide-react`** package for all standard user interface indicators, graphs, trends, navigation, actions, and dashboard icons. All Lucide icons must use a unified `strokeWidth={1.5}` or `strokeWidth={2}` to maintain cohesive visual weights.
+*   **Brand Logotypes**: For third-party brand integrations (such as the GitHub logo, git branches, etc.), we utilize native SVGs or specific **Nerd Font** glyphs (e.g. `nf-fa-github`) to match the terminal-emulator vibe of active development tools.
 
 ---
 
@@ -123,8 +125,8 @@ We avoid heavy gradients and blurry, high-opacity box shadows to retain a flat, 
 ### Repository Row Card
 A virtualized, minimalist row containing:
 *   Repository Name (Primary text, bold, hover transitions to Mint Jade).
-*   Primary Branch Tag (`main`, fully rounded badge, slate background).
-*   Star Count (Earthy Copper icon).
+*   Primary Branch Tag (`main`, fully rounded badge, slate background using a branches Nerd Font icon).
+*   Star Count (Earthy Copper Star icon from `lucide-react`).
 *   Mini Sparkline (Small, thin SVG chart tracking views over 14 days, colored in primary Jade).
 
 ### Sync Indicator Badge
@@ -141,6 +143,7 @@ A compact, highly technical live-sync indicator:
 *   **Do** render data using raw SVGs with thin, crisp stroke paths (1.5px stroke-width) to align with code editor diagnostics.
 *   **Do** use strict 8pt layouts to maintain scanning rhythm.
 *   **Do** leverage TanStack Virtual for long repository lists to maintain high render performance.
+*   **Do** enforce that every Lucide icon has an explicit `aria-hidden="true"` or `title` attributes for full accessibility.
 
 ### Don't:
 *   **Don't** use neon, vibrant, or glowing blues, purples, or pinks (avoids generic AI-branding templates).

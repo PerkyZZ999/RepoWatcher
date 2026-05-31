@@ -42,7 +42,7 @@ The minimum viable version must include:
 
 ## Constraints
 
-See [CONSTRAINTS.md](CONSTRAINTS.md) for full constraint documentation.
+See [CONSTRAINTS.md](docs/CONSTRAINTS.md) for full constraint documentation.
 
 ## Next Steps
 

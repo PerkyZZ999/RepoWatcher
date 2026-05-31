@@ -37,7 +37,7 @@ RepoWatcher connects securely to your GitHub account and aggregates all your rep
 
 ## 3. Project Constraints
 
-*(Copied from CONSTRAINTS.md)*
+*(Copied from docs/CONSTRAINTS.md)*
 
 ### Technical Constraints
 
