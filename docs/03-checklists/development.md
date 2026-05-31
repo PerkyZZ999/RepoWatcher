@@ -12,7 +12,7 @@ Generated from locked ADRs. This is a living document — update items as work p
 | **1.2** | Install Core Tooling & Scripts | ADR-006 | Install `oxlint`, `oxfmt`, `fallow`, and set up pre-commit workspace scripts. | None | [x] |
 | **1.3** | Initialize Turso & Drizzle Layer | ADR-003 | Create `packages/db`, write the Drizzle schema, configure local SQLite migration pipelines. | None | [x] |
 | **1.4** | Scaffold Elysia Backend | ADR-001 | Initialize `apps/api` with Bun `Bun.serve` and Elysia route schema validation. | 1.1 | [x] |
-| **1.5** | Configure BetterAuth Server | ADR-004 | Configure Drizzle adapter, GitHub OAuth variables, and BetterAuth server instance. | 1.3, 1.4 | [ ] |
+| **1.5** | Configure BetterAuth Server | ADR-004 | Configure Drizzle adapter, GitHub OAuth variables, and BetterAuth server instance. | 1.3, 1.4 | [x] |
 | **1.6** | Scaffold React 19 Frontend | ADR-002 | Initialize `apps/web` with Vite, TailwindCSS v4.3, and basic TanStack Router. | 1.1 | [ ] |
 | **1.7** | Configure Eden Client | ADR-001 | Export Elysia routing types from `apps/api` and connect the Eden client in `apps/web` with full TS typing. | 1.4, 1.6 | [ ] |
 
