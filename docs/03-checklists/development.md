@@ -22,12 +22,12 @@ Generated from locked ADRs. This is a living document — update items as work p
 
 | #       | Task                          | ADR     | Done Criterion                                                                                    | Blockers | Status |
 | ------- | ----------------------------- | ------- | ------------------------------------------------------------------------------------------------- | -------- | ------ |
-| **2.1** | GitHub OAuth Onboarding Flow  | ADR-004 | Users can securely log in via GitHub, generating sessions, user accounts, and credentials.        | Phase 1  | [ ]    |
-| **2.2** | Daily Background Traffic Sync | ADR-003 | Implement worker that queries GitHub Traffic API (views/clones) and performs conditional upserts. | 2.1      | [ ]    |
-| **2.3** | Unified Insights API          | ADR-001 | Elysia endpoint returning aggregated dashboard views, clones, stars, and source referrers.        | 2.2      | [ ]    |
-| **2.4** | Unified Frontend Dashboard    | ADR-002 | React dashboard displaying total metrics, repository grid, sorting, filtering, and search.        | 2.3      | [ ]    |
-| **2.5** | Single Repository Detail API  | ADR-001 | Elysia endpoint returning detailed daily historical records for a specific repository.            | 2.2      | [ ]    |
-| **2.6** | Single Repository Detail Page | ADR-002 | React page displaying daily traffic trends, star counts, referrers, and paths in detailed charts. | 2.5      | [ ]    |
+| **2.1** | GitHub OAuth Onboarding Flow  | ADR-004 | Users can securely log in via GitHub, generating sessions, user accounts, and credentials.        | Phase 1  | [x]    |
+| **2.2** | Daily Background Traffic Sync | ADR-003 | Implement worker that queries GitHub Traffic API (views/clones) and performs conditional upserts. | 2.1      | [x]    |
+| **2.3** | Unified Insights API          | ADR-001 | Elysia endpoint returning aggregated dashboard views, clones, stars, and source referrers.        | 2.2      | [x]    |
+| **2.4** | Unified Frontend Dashboard    | ADR-002 | React dashboard displaying total metrics, repository grid, sorting, filtering, and search.        | 2.3      | [x]    |
+| **2.5** | Single Repository Detail API  | ADR-001 | Elysia endpoint returning detailed daily historical records for a specific repository.            | 2.2      | [x]    |
+| **2.6** | Single Repository Detail Page | ADR-002 | React page displaying daily traffic trends, star counts, referrers, and paths in detailed charts. | 2.5      | [x]    |
 | **2.7** | List Virtualization           | ADR-002 | Wrap dashboard repository lists with TanStack Virtual to handle high repo counts.                 | 2.4      | [ ]    |
 
 ---
