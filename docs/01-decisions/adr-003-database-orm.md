@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted (Validated by `spike/github-traffic-api` on 2026-05-31)
 
 ## Context
 
