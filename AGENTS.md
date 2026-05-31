@@ -109,10 +109,10 @@ All frontend modifications must follow the styling rules outlined in [docs/DESIG
 
 AI agents are forbidden from installing arbitrary NPM dependencies. Only the following core packages are approved in `package.json`:
 
-*   **Backend**: `elysia`, `@better-auth/elysia`, `zod`, `evlog`
+*   **Backend**: `elysia`, `better-auth`, `zod`, `evlog`
 *   **Database**: `drizzle-orm`, `@libsql/client`
 *   **Frontend**: `react` (v19), `@tanstack/react-router`, `@tanstack/react-query`, `@tanstack/react-form`, `@tanstack/react-virtual`, `@ark-ui/react`, `lucide-react`
-*   **Tooling**: `oxlint`, `@oxc-project/oxfmt`, `fallow`
+*   **Tooling**: `oxlint`, `oxfmt`, `fallow`
 
 Any other dependency request requires a formal architecture review.
 

@@ -1,0 +1,24 @@
+{
+  "name": "repowatcher",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun --filter \"*\" dev",
+    "build": "bun --filter \"*\" build",
+    "lint": "oxlint -c .oxlintrc.json .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "clean:check": "fallow",
+    "typecheck": "tsgo check"
+  },
+  "devDependencies": {
+    "@typescript/native-preview": "^7.0.0-beta",
+    "fallow": "^2.85.0",
+    "oxfmt": "^0.52.0",
+    "oxlint": "^1.67.0"
+  }
+}
