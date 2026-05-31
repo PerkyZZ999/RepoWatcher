@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import {
   createRootRoute,
   createRoute,
@@ -22,6 +22,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { useSession } from "./hooks/useSession";
 import { TrafficChart } from "./components/TrafficChart";
 import { api } from "./lib/eden";
@@ -226,6 +227,9 @@ function DashboardPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState<"views" | "clones" | "stars" | "name">("views");
 
+  // Scroll parent container ref for virtualization
+  const parentRef = useRef<HTMLDivElement>(null);
+
   React.useEffect(() => {
     if (!isSessionLoading && !isAuthenticated) {
       navigate({ to: "/" });
@@ -275,6 +279,14 @@ function DashboardPage() {
         return b[sortBy] - a[sortBy];
       });
   }, [repos, searchTerm, sortBy]);
+
+  // Setup row virtualizer to optimize rendering for high repository counts
+  const rowVirtualizer = useVirtualizer({
+    count: filteredRepos.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => 80,
+    overscan: 5,
+  });
 
   if (isSessionLoading || isReposLoading) {
     return (
@@ -395,7 +407,7 @@ function DashboardPage() {
       {/* Repositories Technical Grid/List */}
       <div className="flex flex-col border border-[#222930] rounded-sm bg-[#14181c] overflow-hidden">
         {/* Table Header */}
-        <div className="grid grid-cols-12 px-4 py-3 border-b border-[#222930] bg-[#0d0f11] text-[10px] text-[#8a9a86] font-bold uppercase tracking-wider">
+        <div className="grid grid-cols-12 px-4 py-3 border-b border-[#222930] bg-[#0d0f11] text-[10px] text-[#8a9a86] font-bold uppercase tracking-wider z-10">
           <div className="col-span-5 sm:col-span-6">Repository info</div>
           <div className="col-span-2 text-right">Stars</div>
           <div className="col-span-2 text-right">Views</div>
@@ -403,42 +415,66 @@ function DashboardPage() {
           <div className="col-span-1 text-center"></div>
         </div>
 
-        {/* Repositories Rows */}
+        {/* Repositories Rows with list virtualization */}
         {filteredRepos.length > 0 ? (
-          <div className="flex flex-col divide-y divide-[#222930]">
-            {filteredRepos.map((repo) => (
-              <div
-                key={repo.id}
-                className="grid grid-cols-12 px-4 py-4 items-center hover:bg-[#0d0f11] transition-colors duration-150"
-              >
-                <div className="col-span-5 sm:col-span-6 flex flex-col gap-1 pr-4">
-                  <Link
-                    to={`/repo/${repo.id}`}
-                    className="text-sm font-bold text-[#e2e8f0] hover:text-[#4ca679] hover:underline flex items-center gap-1.5"
+          <div
+            ref={parentRef}
+            className="w-full max-h-[480px] overflow-auto relative scrollbar-thin"
+          >
+            <div
+              style={{
+                height: `${rowVirtualizer.getTotalSize()}px`,
+                width: "100%",
+                position: "relative",
+              }}
+            >
+              {rowVirtualizer.getVirtualItems().map((virtualItem) => {
+                const repo = filteredRepos[virtualItem.index];
+                return (
+                  <div
+                    key={virtualItem.key}
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      left: 0,
+                      width: "100%",
+                      height: `${virtualItem.size}px`,
+                      transform: `translateY(${virtualItem.start}px)`,
+                    }}
+                    className="grid grid-cols-12 px-4 py-3 items-center hover:bg-[#0d0f11] border-b border-[#222930] transition-colors duration-150"
                   >
-                    {repo.name}
-                  </Link>
-                  <span className="text-xs text-[#8a9a86] line-clamp-1">{repo.description}</span>
-                  <span className="text-[10px] text-[#8a9a86] mt-1">
-                    SYS_STATUS: Active edge tracking enabled
-                  </span>
-                </div>
-                <div className="col-span-2 text-right text-xs font-semibold text-[#e2e8f0]">
-                  {repo.stars.toLocaleString()}
-                </div>
-                <div className="col-span-2 text-right text-xs font-semibold text-[#4ca679]">
-                  {repo.views.toLocaleString()}
-                </div>
-                <div className="col-span-2 text-right text-xs font-semibold text-[#d98d5b]">
-                  {repo.clones.toLocaleString()}
-                </div>
-                <div className="col-span-1 flex justify-center">
-                  <Link to={`/repo/${repo.id}`} className="text-[#8a9a86] hover:text-[#e2e8f0]">
-                    <ChevronRight size={16} />
-                  </Link>
-                </div>
-              </div>
-            ))}
+                    <div className="col-span-5 sm:col-span-6 flex flex-col gap-1 pr-4">
+                      <Link
+                        to={`/repo/${repo.id}`}
+                        className="text-sm font-bold text-[#e2e8f0] hover:text-[#4ca679] hover:underline flex items-center gap-1.5"
+                      >
+                        {repo.name}
+                      </Link>
+                      <span className="text-xs text-[#8a9a86] line-clamp-1">
+                        {repo.description}
+                      </span>
+                      <span className="text-[10px] text-[#8a9a86] mt-0.5">
+                        SYS_STATUS: Active edge tracking enabled
+                      </span>
+                    </div>
+                    <div className="col-span-2 text-right text-xs font-semibold text-[#e2e8f0]">
+                      {repo.stars.toLocaleString()}
+                    </div>
+                    <div className="col-span-2 text-right text-xs font-semibold text-[#4ca679]">
+                      {repo.views.toLocaleString()}
+                    </div>
+                    <div className="col-span-2 text-right text-xs font-semibold text-[#d98d5b]">
+                      {repo.clones.toLocaleString()}
+                    </div>
+                    <div className="col-span-1 flex justify-center">
+                      <Link to={`/repo/${repo.id}`} className="text-[#8a9a86] hover:text-[#e2e8f0]">
+                        <ChevronRight size={16} />
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         ) : (
           <div className="py-8 text-center text-xs text-[#8a9a86]">
