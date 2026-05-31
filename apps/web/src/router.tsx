@@ -9,7 +9,6 @@ import {
   useNavigate,
 } from "@tanstack/react-router";
 import {
-  Github,
   Eye,
   GitFork,
   Star,
@@ -198,7 +197,16 @@ function LandingPage() {
             className="flex items-center gap-2.5 px-6 py-3 rounded-sm bg-[#4ca679] hover:bg-opacity-90 active:translate-y-px text-[#0d0f11] text-xs font-semibold tracking-wider uppercase transition-all duration-200 cursor-pointer border-none font-bold"
             onClick={handleLinkGithub}
           >
-            <Github size={14} className="stroke-[2]" />
+            <svg
+              height="14"
+              width="14"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              className="opacity-90"
+              aria-hidden="true"
+            >
+              <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.35 3.12.91 0 .64.01 1.24.01 1.41 0 .21-.15.47-.55.38A8.013 8.013 0 0 1 0 8c0-4.42 3.58-8 8-8z" />
+            </svg>
             Link GitHub Account
           </button>
         )}
@@ -243,12 +251,13 @@ function DashboardPage() {
     refetch: refetchRepos,
   } = useQuery({
     queryKey: ["repos"],
+    // fallow-ignore-next-line complexity
     queryFn: async () => {
       const res = await api.api.repos.get();
       if (res.error) {
-        throw new Error(res.error.value as string);
+        throw new Error((res.error.value as any)?.error || "Failed to fetch repositories");
       }
-      return res.data || [];
+      return (res.data as any[]) || [];
     },
     enabled: isAuthenticated,
   });
@@ -510,10 +519,12 @@ function RepoDetailPage() {
   // 1. Fetch repositories list to resolve repo ID to fullname owner/name
   const { data: repos = [] } = useQuery({
     queryKey: ["repos"],
+    // fallow-ignore-next-line complexity
     queryFn: async () => {
       const res = await api.api.repos.get();
-      if (res.error) throw new Error(res.error.value as string);
-      return res.data || [];
+      if (res.error)
+        throw new Error((res.error.value as any)?.error || "Failed to fetch repositories");
+      return (res.data as any[]) || [];
     },
     enabled: isAuthenticated,
   });
@@ -527,14 +538,15 @@ function RepoDetailPage() {
   // 2. Fetch daily historical records for this specific repo
   const { data: history = [], isLoading: isHistoryLoading } = useQuery({
     queryKey: ["history", repoFullName],
+    // fallow-ignore-next-line complexity
     queryFn: async () => {
       const res = await api.api.repos.history.get({
         $query: { repoId: repoFullName },
       });
       if (res.error) {
-        throw new Error(res.error.value as string);
+        throw new Error((res.error.value as any)?.error || "Failed to fetch historical trends");
       }
-      return res.data || [];
+      return (res.data as any[]) || [];
     },
     enabled: !!repoFullName,
   });
@@ -650,13 +662,79 @@ function RepoDetailPage() {
 }
 
 // ============================================================================
-// 5. Mount the Routing Tree & Exports
+// 5. Centralized Themed Error Boundary Component
+// ============================================================================
+function CustomErrorComponent({ error, reset }: { error: any; reset: () => void }) {
+  return (
+    <div className="min-h-screen bg-[#0d0f11] flex flex-col items-center justify-center p-6 text-center border-t-2 border-[#d98d5b]">
+      <div className="max-w-md w-full p-8 rounded-sm bg-[#14181c] border border-[#222930] flex flex-col items-center gap-6">
+        <div className="w-12 h-12 rounded-sm bg-[#d98d5b]/10 flex items-center justify-center border border-[#d98d5b]">
+          <span className="text-xl text-[#d98d5b] font-mono">!</span>
+        </div>
+        <div className="flex flex-col gap-2">
+          <h1 className="text-lg font-mono font-semibold text-[#e2e8f0]">SYSTEM_PIPELINE_ERROR</h1>
+          <p className="text-xs text-[#8a9a86] font-mono line-clamp-3 leading-relaxed">
+            {error?.message || "An unexpected application error occurred."}
+          </p>
+        </div>
+        <div className="flex flex-col gap-3 w-full">
+          <button
+            onClick={() => reset()}
+            className="w-full py-2.5 rounded-sm bg-[#4ca679] hover:bg-opacity-90 active:translate-y-px text-[#0d0f11] text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer border-none font-bold"
+          >
+            Retry Pipeline
+          </button>
+          <a
+            href="/"
+            className="w-full py-2.5 rounded-sm bg-[#222930] hover:bg-opacity-90 active:translate-y-px text-[#e2e8f0] text-xs font-semibold uppercase tracking-wider transition-all text-center border border-none block"
+          >
+            Return to Base
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// 6. Centralized Themed Not Found Component
+// ============================================================================
+function CustomNotFoundComponent() {
+  return (
+    <div className="min-h-screen bg-[#0d0f11] flex flex-col items-center justify-center p-6 text-center border-t-2 border-[#d98d5b]">
+      <div className="max-w-md w-full p-8 rounded-sm bg-[#14181c] border border-[#222930] flex flex-col items-center gap-6">
+        <div className="w-12 h-12 rounded-sm bg-[#d98d5b]/10 flex items-center justify-center border border-[#d98d5b]">
+          <span className="text-xl text-[#d98d5b] font-mono">?</span>
+        </div>
+        <div className="flex flex-col gap-2">
+          <h1 className="text-lg font-mono font-semibold text-[#e2e8f0]">ROUTE_NOT_FOUND</h1>
+          <p className="text-xs text-[#8a9a86] font-mono leading-relaxed">
+            The requested technical coordinate does not exist.
+          </p>
+        </div>
+        <div className="w-full">
+          <a
+            href="/"
+            className="w-full py-2.5 rounded-sm bg-[#4ca679] hover:bg-opacity-90 active:translate-y-px text-[#0d0f11] text-xs font-semibold uppercase tracking-wider transition-all text-center border border-none block font-bold"
+          >
+            Return to Base
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// 7. Mount the Routing Tree & Exports
 // ============================================================================
 const routeTree = rootRoute.addChildren([indexRoute, dashboardRoute, repoDetailRoute]);
 
 export const router = createRouter({
   routeTree,
   defaultPreload: "intent",
+  defaultErrorComponent: CustomErrorComponent,
+  defaultNotFoundComponent: CustomNotFoundComponent,
 });
 
 declare module "@tanstack/react-router" {

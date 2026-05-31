@@ -1,11 +1,7 @@
-import { db } from "@repowatcher/db";
-import {
-  user as userTable,
-  account as accountTable,
-  repoTrafficDaily,
-} from "@repowatcher/db/schema";
+import { db, user as userTable, account as accountTable, repoTrafficDaily } from "@repowatcher/db";
 import { eq, and, sql } from "drizzle-orm";
 import { log } from "evlog";
+import { symmetricDecrypt } from "better-auth/crypto";
 
 interface GitHubTrafficPoint {
   timestamp: string;
@@ -32,6 +28,29 @@ interface GitHubRepoInfo {
 }
 
 /**
+ * Decrypts a token encrypted with better-auth's symmetricEncrypt.
+ * Falls back to the raw token if decryption fails or if it's already plaintext.
+ */
+async function decryptToken(token: string | null): Promise<string | null> {
+  if (!token) return null;
+  const secret = process.env.BETTER_AUTH_SECRET;
+  if (!secret) {
+    log.warn("BETTER_AUTH_SECRET environment variable is not defined; token decryption skipped.");
+    return token;
+  }
+  try {
+    const decrypted = await symmetricDecrypt({
+      key: secret,
+      data: token,
+    });
+    return decrypted;
+  } catch {
+    // If decryption fails, it's likely a plaintext token; return it directly
+    return token;
+  }
+}
+
+/**
  * Helper to fetch a user's GitHub OAuth access token from the database
  */
 export async function getGitHubAccessToken(userId: string): Promise<string | null> {
@@ -43,7 +62,8 @@ export async function getGitHubAccessToken(userId: string): Promise<string | nul
     .where(and(eq(accountTable.userId, userId), eq(accountTable.providerId, "github")))
     .limit(1);
 
-  return accounts[0]?.accessToken || null;
+  const rawToken = accounts[0]?.accessToken || null;
+  return decryptToken(rawToken);
 }
 
 /**

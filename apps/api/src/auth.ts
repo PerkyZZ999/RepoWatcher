@@ -8,6 +8,11 @@ export const auth = betterAuth({
     provider: "sqlite",
   }),
 
+  // Automatically encrypt sensitive OAuth tokens in the database
+  account: {
+    encryptOAuthTokens: true,
+  },
+
   // Setup our secure GitHub OAuth provider
   socialProviders: {
     github: {

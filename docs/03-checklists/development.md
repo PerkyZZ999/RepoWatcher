@@ -28,7 +28,7 @@ Generated from locked ADRs. This is a living document — update items as work p
 | **2.4** | Unified Frontend Dashboard    | ADR-002 | React dashboard displaying total metrics, repository grid, sorting, filtering, and search.        | 2.3      | [x]    |
 | **2.5** | Single Repository Detail API  | ADR-001 | Elysia endpoint returning detailed daily historical records for a specific repository.            | 2.2      | [x]    |
 | **2.6** | Single Repository Detail Page | ADR-002 | React page displaying daily traffic trends, star counts, referrers, and paths in detailed charts. | 2.5      | [x]    |
-| **2.7** | List Virtualization           | ADR-002 | Wrap dashboard repository lists with TanStack Virtual to handle high repo counts.                 | 2.4      | [ ]    |
+| **2.7** | List Virtualization           | ADR-002 | Wrap dashboard repository lists with TanStack Virtual to handle high repo counts.                 | 2.4      | [x]    |
 
 ---
 
