@@ -30,7 +30,8 @@ AI agents must utilize these exact Bun scripts to manage the monorepo workspace:
 *   **Format Check**: `bun run format:check` (Triggers Oxfmt check)
 *   **Linter Check**: `bun run lint` (Triggers Oxlint static analysis)
 *   **Dead Code Check**: `bun run clean:check` (Triggers Fallow unused export scan)
-*   **TypeScript Compilation**: `bun run typecheck` (Triggers `tsc --noEmit`)
+*   **TypeScript Compilation**: `bun run typecheck` (Triggers Go-based TypeScript 7.0 parallel compile `tsgo check`)
+
 
 ---
 
@@ -56,9 +57,12 @@ ON CONFLICT(repo_id, date) DO UPDATE SET
 
 ## 4. Code Style & Technical Guidelines
 
-### TypeScript strict-mode Enforcements
-*   `strict: true` is enabled in `tsconfig.json`.
-*   The use of `any` types is **strictly forbidden**. Every input parameter, function signature, and object shape must be explicitly typed.
+### TypeScript 7.0 (Beta) Compiler Rules
+*   **Compilation Engine**: We use `@typescript/native-preview` (`tsgo`) as our typecheck compiler. This leverages TS 7.0's native Go-based parser and checker, compiling 10x faster than legacy `tsc`.
+*   **Parallel execution**: We support `--builders` for parallel monorepo checks. Keep `--singleThreaded` strictly reserved for resource-constrained CI environments.
+*   **Strict-mode Enforcements**:
+    *   `strict: true` is enabled in `tsconfig.json`.
+    *   The use of `any` types is **strictly forbidden**. Every input parameter, function signature, and object shape must be explicitly typed.
 
 ### Runtime Schema Validations
 *   **API Payloads**: All Elysia route input (`body`, `query`, `params`) and output response shapes must utilize TypeBox validators (`t.Object`) or **Zod** schema parses.
@@ -69,7 +73,8 @@ Before proposing a commit, the following pre-commit commands must pass with **ze
 1.  `bun run lint` (Oxlint scan)
 2.  `bun run format:check` (Oxfmt validation)
 3.  `bun run clean:check` (Fallow dead-code audit)
-4.  `bun run typecheck` (TypeScript compile check)
+4.  `bun run typecheck` (TS 7.0 Go-based typecheck)
+
 
 ---
 

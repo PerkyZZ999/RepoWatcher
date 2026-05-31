@@ -9,6 +9,7 @@ This document defines the technical, resource, and quality constraints for the R
 | Constraint | Value | Reversibility | Rationale |
 |------------|-------|---------------|-----------|
 | **Runtime Environment** | Bun | Medium — can migrate to Node.js but we lose Bun's native HTTP speed and tooling | ElysiaJS and Bun workspaces are highly optimized for Bun. |
+| **Language Compiler** | TypeScript 7.0 (Beta) | Hard — native `tsgo` speed is load-bearing | Using `@typescript/native-preview` for 10x faster parallel compilation in workspaces. |
 | **Backend Framework** | ElysiaJS | Hard — backend routing and Eden Treaty depend on Elysia | Native speed, excellent TypeScript performance, and automatic Eden Treaty type propagation. |
 | **Frontend Framework** | React 19 | Medium — components can be refactored, but hooks are deeply integrated | Need stable concurrent features, server function handling, and advanced hook support. |
 | **Routing & State** | TanStack Router, Query, Form, Virtual | Medium — standard router and query libraries can be swapped but requires deep refactoring | Best-in-class type-safe routing, query caching, form validation, and virtualization. |

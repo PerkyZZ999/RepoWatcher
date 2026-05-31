@@ -4,6 +4,14 @@ This document contains official documentation, source code repository, and `llms
 
 ---
 
+## 0. Language & Compilers
+
+### TypeScript 7.0 (Beta)
+- **Official Announcement**: [TypeScript 7.0 Beta Blog Post](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0-beta/)
+- **Native Preview Package**: [@typescript/native-preview (tsgo)](https://www.npmjs.com/package/@typescript/native-preview)
+
+---
+
 ## 1. Frontend Framework & Components
 
 ### React 19

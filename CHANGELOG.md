@@ -20,6 +20,7 @@ All notable decision milestones and project state changes.
 | Constraint | Status | Notes |
 |------------|--------|-------|
 | Runtime | Satisfied | Monorepo structured via Bun workspaces. |
+| Language Compiler | Satisfied | TypeScript 7.0 (Beta) with `@typescript/native-preview` (`tsgo`) for 10x faster parallel checks. |
 | Database | Satisfied | Turso Database (libSQL) with Drizzle ORM chosen for zero cost and global edge latency. |
 | Authentication | Satisfied | BetterAuth (GitHub Provider) chosen for pre-built secure OAuth cookie session management. |
 | Code Quality | Satisfied | Oxlint, Oxfmt, and Fallow configured for ultra-fast static analysis. |
