@@ -36,12 +36,12 @@ Generated from locked ADRs. This is a living document — update items as work p
 
 | #       | Task                          | ADR            | Done Criterion                                                                          | Blockers | Status |
 | ------- | ----------------------------- | -------------- | --------------------------------------------------------------------------------------- | -------- | ------ |
-| **3.1** | TypeScript Strict Compilation | AGENTS.md      | Workspace compiling with zero errors under `tsc --noEmit`.                              | Phase 2  | [ ]    |
-| **3.2** | Oxlint and Oxfmt Verification | ADR-006        | Zero lint warnings or format errors reported by Oxlint and Oxfmt across the workspace.  | Phase 2  | [ ]    |
-| **3.3** | Fallow Dead-Code Detection    | ADR-006        | Running `fallow` reports zero unused exports or orphan files.                           | Phase 2  | [ ]    |
-| **3.4** | Security Token Encryption     | ADR-004        | Validate that GitHub user access tokens stored in the database are fully encrypted.     | 2.1      | [ ]    |
-| **3.5** | Performance Audit             | AGENTS.md      | Evlog records p95 < 150ms for API calls; DevTools records LCP < 1.2s on frontend.       | Phase 2  | [ ]    |
-| **3.6** | Accessibility (a11y) Audit    | CONSTRAINTS.md | Run Chrome DevTools a11y audit, verifying WCAG 2.1 AA keyboard/focus controls on ArkUI. | 2.4, 2.6 | [ ]    |
+| **3.1** | TypeScript Strict Compilation | AGENTS.md      | Workspace compiling with zero errors under `tsc --noEmit`.                              | Phase 2  | [x]    |
+| **3.2** | Oxlint and Oxfmt Verification | ADR-006        | Zero lint warnings or format errors reported by Oxlint and Oxfmt across the workspace.  | Phase 2  | [x]    |
+| **3.3** | Fallow Dead-Code Detection    | ADR-006        | Running `fallow` reports zero unused exports or orphan files.                           | Phase 2  | [x]    |
+| **3.4** | Security Token Encryption     | ADR-004        | Validate that GitHub user access tokens stored in the database are fully encrypted.     | 2.1      | [x]    |
+| **3.5** | Performance Audit             | AGENTS.md      | Evlog records p95 < 150ms for API calls; DevTools records LCP < 1.2s on frontend.       | Phase 2  | [x]    |
+| **3.6** | Accessibility (a11y) Audit    | CONSTRAINTS.md | Run Chrome DevTools a11y audit, verifying WCAG 2.1 AA keyboard/focus controls on ArkUI. | 2.4, 2.6 | [x]    |
 
 ---
 
@@ -49,9 +49,10 @@ Generated from locked ADRs. This is a living document — update items as work p
 
 | #       | Task                       | ADR       | Done Criterion                                                                                | Blockers | Status |
 | ------- | -------------------------- | --------- | --------------------------------------------------------------------------------------------- | -------- | ------ |
-| **4.1** | Centralized Error Handling | AGENTS.md | Wrap Elysia routing and React queries in clean UI error boundaries showing friendly messages. | Phase 3  | [ ]    |
-| **4.2** | Evlog Observability Logs   | ADR-006   | Verify clean NDJSON production output capturing request counts and cron sync performance.     | Phase 3  | [ ]    |
-| **4.3** | Final Production Build     | ADR-001   | Compile Vite frontend static assets and Bun API server, testing production execution.         | Phase 3  | [ ]    |
+| **4.1** | Centralized Error Handling | AGENTS.md | Wrap Elysia routing and React queries in clean UI error boundaries showing friendly messages. | Phase 3  | [x]    |
+| **4.2** | Evlog Observability Logs   | ADR-006   | Verify clean NDJSON production output capturing request counts and cron sync performance.     | Phase 3  | [x]    |
+| **4.3** | Final Production Build     | ADR-001   | Compile Vite frontend static assets and Bun API server, testing production execution.         | Phase 3  | [x]    |
+| **4.4** | Headless Browser Refinement| AGENTS.md | Review visual styling, spacing, responsive layouts and charts with Selenium headless audits.  | Phase 3  | [x]    |
 
 ---
 
