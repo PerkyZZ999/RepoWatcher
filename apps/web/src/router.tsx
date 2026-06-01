@@ -137,7 +137,7 @@ function LandingPage() {
   const handleLinkGithub = async () => {
     await authClient.signIn.social({
       provider: "github",
-      callbackURL: "/dashboard",
+      callbackURL: `${window.location.origin}/dashboard`,
     });
   };
 

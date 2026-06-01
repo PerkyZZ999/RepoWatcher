@@ -87,16 +87,25 @@ const app = new Elysia()
     const url = new URL(request.url);
     const callbackURL = url.searchParams.get("callbackURL") || "/dashboard";
 
+    const referer = request.headers.get("referer");
+    const frontendOrigin = referer
+      ? new URL(referer).origin
+      : env.APP_URL || "http://localhost:5173";
+    let resolvedCallback = callbackURL;
+    if (callbackURL.startsWith("/")) {
+      resolvedCallback = `${frontendOrigin}${callbackURL}`;
+    }
+
     if (env.QA_TEST_MODE === "true") {
       set.headers["Set-Cookie"] = "qa_session=true; Path=/; SameSite=Lax";
-      return redirect(callbackURL);
+      return redirect(resolvedCallback);
     }
 
     // Forward to the correct Better Auth social sign-in endpoint.
     // Note: the frontend now uses authClient.signIn.social() directly
     // and should not reach this fallback route in normal usage.
     return redirect(
-      `/api/auth/sign-in/social?provider=github&callbackURL=${encodeURIComponent(callbackURL)}`,
+      `/api/auth/sign-in/social?provider=github&callbackURL=${encodeURIComponent(resolvedCallback)}`,
     );
   })
 
