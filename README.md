@@ -9,6 +9,7 @@ Built as a high-performance **Bun Monorepo**, RepoWatcher utilizes a 100% type-s
 ## 🌲 Zen Forest Copper Aesthetic
 
 RepoWatcher features a technical, minimalist terminal-inspired aesthetic centered around a balanced, grounded HSL palette:
+
 - **Background**: Slate Obsidian (`#0d0f11`)
 - **Containers**: Rich Charcoal (`#14181c`)
 - **Dividers & Borders**: Dark Slate (`#222930`)
@@ -32,34 +33,41 @@ RepoWatcher features a technical, minimalist terminal-inspired aesthetic centere
 
 ## 🛠️ Technology Stack
 
-| Layer | Technology |
-|---|---|
-| **Runtime & Monorepo** | [Bun](https://bun.sh/) (v1.3+ workspaces) |
-| **Frontend** | [React 19](https://react.dev/), [Vite](https://vite.dev/), [Tailwind CSS v4](https://tailwindcss.com/), [Ark UI](https://ark-ui.com/), [TanStack Router](https://tanstack.com/router), [TanStack Form & Query](https://tanstack.com/) |
-| **Backend** | [ElysiaJS](https://elysiajs.com/), [TypeBox](https://github.com/sinclairzx81/typebox), [Better Auth](https://better-auth.com/) |
-| **Database** | [Drizzle ORM](https://orm.drizzle.team/), [Turso](https://turso.tech/) (libSQL) / local SQLite |
-| **Observability** | [Evlog](https://www.evlog.dev/) (Wide-events telemetry, secure file system drains, redact filters) |
-| **Code Quality** | [Oxlint](https://oxc.rs/docs/guide/usage/linter.html), [Oxfmt](https://oxc.rs/docs/guide/usage/formatter.html), [Fallow](https://github.com/carlmjohnson/fallow), [tsgo check](https://typescript.org/) (TypeScript 7.0 parallel checker) |
+| Layer                  | Technology                                                                                                                                                                                                                                |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Runtime & Monorepo** | [Bun](https://bun.sh/) (v1.3+ workspaces)                                                                                                                                                                                                 |
+| **Frontend**           | [React 19](https://react.dev/), [Vite](https://vite.dev/), [Tailwind CSS v4](https://tailwindcss.com/), [Ark UI](https://ark-ui.com/), [TanStack Router](https://tanstack.com/router), [TanStack Form & Query](https://tanstack.com/)     |
+| **Backend**            | [ElysiaJS](https://elysiajs.com/), [TypeBox](https://github.com/sinclairzx81/typebox), [Better Auth](https://better-auth.com/)                                                                                                            |
+| **Database**           | [Drizzle ORM](https://orm.drizzle.team/), [Turso](https://turso.tech/) (libSQL) / local SQLite                                                                                                                                            |
+| **Observability**      | [Evlog](https://www.evlog.dev/) (Wide-events telemetry, secure file system drains, redact filters)                                                                                                                                        |
+| **Code Quality**       | [Oxlint](https://oxc.rs/docs/guide/usage/linter.html), [Oxfmt](https://oxc.rs/docs/guide/usage/formatter.html), [Fallow](https://github.com/carlmjohnson/fallow), [tsgo check](https://typescript.org/) (TypeScript 7.0 parallel checker) |
 
 ---
 
 ## 🚀 Getting Started
 
 ### 1. Installation
+
 Install project dependencies at the monorepo root:
+
 ```bash
 bun install
 ```
 
 ### 2. Configuration Setup
+
 Create your local environment files. Copy the development template:
+
 ```bash
 cp .env.development .env
 ```
+
 Ensure you fill in your credentials (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and `BETTER_AUTH_SECRET`) in your local configuration.
 
 ### 3. Database Migration
+
 Initialize and apply Drizzle SQL schema migrations to your local SQLite database:
+
 ```bash
 # Generate schema SQL
 bun --filter db db:generate
@@ -69,6 +77,7 @@ bun --filter db db:migrate
 ```
 
 ### 4. Running the Development Server
+
 RepoWatcher includes a declassified startup shell script `start.sh` supporting targeted modes:
 
 ```bash
@@ -83,6 +92,7 @@ RepoWatcher includes a declassified startup shell script `start.sh` supporting t
 ```
 
 The app will start concurrently:
+
 - **Vite Web Client**: http://localhost:5173
 - **Elysia API Server**: http://localhost:3000
 
@@ -90,9 +100,10 @@ The app will start concurrently:
 
 ## 🛡️ Telemetry & Security Audits
 
-RepoWatcher uses a robust structured event log strategy under `.evlog/` using secure file system drains. 
+RepoWatcher uses a robust structured event log strategy under `.evlog/` using secure file system drains.
 
 It tracks forensic activities—actions, stable actors (`user.id`), targets, and outcomes (`success` / `failure` / `denied`)—for sensitive mutating operations and auth checks:
+
 - **Manual Repository Synchronization**: `/api/sync` (`repo.sync`)
 - **Admin Batch Runner**: `/api/admin/sync-all` (`admin.syncAll`)
 - **Access Authorization Denials**: Automated `log.audit.deny` execution on session authentication check failures and repository ownership violations.
