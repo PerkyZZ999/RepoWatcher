@@ -253,6 +253,145 @@ function LandingPage() {
 // ============================================================================
 // 3. Dashboard Route
 // ============================================================================
+interface ComparisonPoint {
+  name: string;
+  value: number;
+}
+
+interface ComparisonChartProps {
+  title: string;
+  data: ComparisonPoint[];
+  color: string;
+  gradientId: string;
+}
+
+// Custom High-Fidelity SVG Repository Comparison Bar Chart
+function ComparisonChart({ title, data, color, gradientId }: ComparisonChartProps) {
+  const width = 500;
+  const height = 180;
+  const paddingLeft = 120; // Space for Y-Axis labels
+  const paddingRight = 40;
+  const paddingTop = 15;
+  const paddingBottom = 20;
+
+  const maxVal = Math.max(...data.map((d) => d.value), 10);
+  const chartWidth = width - paddingLeft - paddingRight;
+  const barHeight = 16;
+  const gap = 12;
+
+  return (
+    <div className="p-5 border border-[#222930] rounded-sm bg-[#14181c] flex flex-col gap-3">
+      <div className="flex justify-between items-center border-b border-[#222930]/30 pb-2">
+        <span className="text-[10px] text-[#8a9a86] font-bold uppercase tracking-wider">
+          {title}
+        </span>
+      </div>
+      <div className="w-full overflow-hidden bg-[#0d0f11] rounded-sm border border-[#222930] py-2 relative flex items-center justify-center">
+        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto">
+          <defs>
+            <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor={color} stopOpacity="0.1" />
+              <stop offset="100%" stopColor={color} stopOpacity="0.8" />
+            </linearGradient>
+          </defs>
+
+          {/* Grid Lines & X-Axis Value Ticks */}
+          {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
+            const x = paddingLeft + ratio * chartWidth;
+            return (
+              <g key={i}>
+                <line
+                  x1={x}
+                  y1={paddingTop}
+                  x2={x}
+                  y2={height - paddingBottom}
+                  stroke="#222930"
+                  strokeWidth="0.5"
+                  strokeDasharray="4 4"
+                />
+                <text
+                  x={x}
+                  y={height - 6}
+                  textAnchor="middle"
+                  fill="#8a9a86"
+                  fontSize="7"
+                  fontFamily="monospace"
+                >
+                  {Math.round(ratio * maxVal).toLocaleString()}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Render Bars and Y-Axis Labels */}
+          {data.map((d, index) => {
+            const y = paddingTop + index * (barHeight + gap);
+            const barWidth = (d.value / maxVal) * chartWidth;
+
+            return (
+              <g key={index} className="group">
+                {/* Repository Name Y-Axis Label */}
+                <text
+                  x={paddingLeft - 8}
+                  y={y + barHeight / 2 + 3}
+                  textAnchor="end"
+                  fill="#e2e8f0"
+                  fontSize="9"
+                  fontFamily="monospace"
+                  fontWeight="bold"
+                  className="group-hover:fill-[#4ca679] transition-colors duration-150"
+                >
+                  {d.name.length > 15 ? `${d.name.substring(0, 12)}...` : d.name}
+                </text>
+
+                {/* Background Track */}
+                <rect
+                  x={paddingLeft}
+                  y={y}
+                  width={chartWidth}
+                  height={barHeight}
+                  fill="#14181c"
+                  rx="2"
+                  ry="2"
+                  stroke="#222930"
+                  strokeWidth="0.5"
+                />
+
+                {/* Filled Bar */}
+                <rect
+                  x={paddingLeft}
+                  y={y}
+                  width={barWidth}
+                  height={barHeight}
+                  fill={`url(#${gradientId})`}
+                  rx="2"
+                  ry="2"
+                  stroke={color}
+                  strokeWidth="1"
+                  style={{ transition: "width 0.8s cubic-bezier(0.16, 1, 0.3, 1)" }}
+                />
+
+                {/* Value Label next to the bar */}
+                <text
+                  x={paddingLeft + barWidth + 6}
+                  y={y + barHeight / 2 + 3}
+                  fill={color}
+                  fontSize="8"
+                  fontFamily="monospace"
+                  fontWeight="bold"
+                  style={{ transition: "x 0.8s cubic-bezier(0.16, 1, 0.3, 1)" }}
+                >
+                  {d.value.toLocaleString()}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 const dashboardRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/dashboard",
@@ -296,6 +435,21 @@ function DashboardPage() {
     },
     enabled: isAuthenticated,
   });
+
+  // Filter and compute comparative bar chart data for repositories
+  const topViewsData = useMemo(() => {
+    return [...repos]
+      .sort((a, b) => b.views - a.views)
+      .slice(0, 5)
+      .map((r) => ({ name: r.name, value: r.views }));
+  }, [repos]);
+
+  const topClonesData = useMemo(() => {
+    return [...repos]
+      .sort((a, b) => b.clones - a.clones)
+      .slice(0, 5)
+      .map((r) => ({ name: r.name, value: r.clones }));
+  }, [repos]);
 
   // Database synchronization mutation
   const syncMutation = useMutation({
@@ -422,80 +576,19 @@ function DashboardPage() {
 
       {/* Repository Comparison Section */}
       {repos.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-6 border border-[#222930] rounded-sm bg-[#14181c] animate-technical-fade-in">
-          {/* Views Comparison Chart */}
-          <div className="flex flex-col gap-3">
-            <div className="flex justify-between items-center border-b border-[#222930]/30 pb-2">
-              <span className="text-[10px] text-[#8a9a86] font-bold uppercase tracking-wider">
-                REPOSITORY COMPARISON (VIEWS)
-              </span>
-              <Eye size={14} className="text-[#4ca679]" />
-            </div>
-            <div className="flex flex-col gap-2">
-              {[...repos]
-                .sort((a, b) => b.views - a.views)
-                .slice(0, 5)
-                .map((r) => {
-                  const maxViews = Math.max(...repos.map((x) => x.views), 1);
-                  const percentage = (r.views / maxViews) * 100;
-                  return (
-                    <div key={r.id} className="flex flex-col gap-1">
-                      <div className="flex justify-between text-[10px]">
-                        <span className="text-[#e2e8f0] font-semibold truncate max-w-[200px]">
-                          {r.name}
-                        </span>
-                        <span className="text-[#4ca679] font-mono font-bold">
-                          {r.views.toLocaleString()}
-                        </span>
-                      </div>
-                      <div className="w-full bg-[#0d0f11] h-1.5 rounded-sm overflow-hidden border border-[#222930]/30">
-                        <div
-                          className="bg-[#4ca679] h-full rounded-sm transition-all duration-300"
-                          style={{ width: `${percentage}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
-
-          {/* Clones Comparison Chart */}
-          <div className="flex flex-col gap-3">
-            <div className="flex justify-between items-center border-b border-[#222930]/30 pb-2">
-              <span className="text-[10px] text-[#8a9a86] font-bold uppercase tracking-wider">
-                REPOSITORY COMPARISON (CLONES)
-              </span>
-              <GitFork size={14} className="text-[#d98d5b]" />
-            </div>
-            <div className="flex flex-col gap-2">
-              {[...repos]
-                .sort((a, b) => b.clones - a.clones)
-                .slice(0, 5)
-                .map((r) => {
-                  const maxClones = Math.max(...repos.map((x) => x.clones), 1);
-                  const percentage = (r.clones / maxClones) * 100;
-                  return (
-                    <div key={r.id} className="flex flex-col gap-1">
-                      <div className="flex justify-between text-[10px]">
-                        <span className="text-[#e2e8f0] font-semibold truncate max-w-[200px]">
-                          {r.name}
-                        </span>
-                        <span className="text-[#d98d5b] font-mono font-bold">
-                          {r.clones.toLocaleString()}
-                        </span>
-                      </div>
-                      <div className="w-full bg-[#0d0f11] h-1.5 rounded-sm overflow-hidden border border-[#222930]/30">
-                        <div
-                          className="bg-[#d98d5b] h-full rounded-sm transition-all duration-300"
-                          style={{ width: `${percentage}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-technical-fade-in">
+          <ComparisonChart
+            title="REPOSITORY COMPARISON (VIEWS)"
+            data={topViewsData}
+            color="#4ca679"
+            gradientId="compViewsGrad"
+          />
+          <ComparisonChart
+            title="REPOSITORY COMPARISON (CLONES)"
+            data={topClonesData}
+            color="#d98d5b"
+            gradientId="compClonesGrad"
+          />
         </div>
       )}
 
@@ -692,22 +785,10 @@ function RepoDetailPage() {
     enabled: !!repoFullName,
   });
 
-  if (isSessionLoading || isHistoryLoading || !repo) {
-    return (
-      <div className="flex-1 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <RotateCw className="animate-spin text-[#4ca679]" size={24} />
-          <span className="text-xs text-[#8a9a86] tracking-widest">
-            [LOADING_REPOSITORY_DETAILS]
-          </span>
-        </div>
-      </div>
-    );
-  }
-
   // Fallback points for layout when there is no historical data yet
-  const chartData =
-    history.length > 0
+  const chartData = useMemo(() => {
+    if (!repo) return [];
+    return history.length > 0
       ? history
       : [
           {
@@ -717,21 +798,24 @@ function RepoDetailPage() {
             stars: repo.stars,
           },
         ];
+  }, [history, repo]);
 
   // Dynamic Counter Calculations based on history points
   const totalViews = useMemo(() => {
+    if (!repo) return 0;
     if (history.length === 0) return repo.views;
     return history.reduce((sum, p) => sum + p.views, 0);
-  }, [history, repo.views]);
+  }, [history, repo]);
 
   const totalClones = useMemo(() => {
+    if (!repo) return 0;
     if (history.length === 0) return repo.clones;
     return history.reduce((sum, p) => sum + p.clones, 0);
-  }, [history, repo.clones]);
+  }, [history, repo]);
 
   // Premium Analytics Insights calculations
   const insights = useMemo(() => {
-    if (history.length === 0) return null;
+    if (!repo || history.length === 0) return null;
 
     const peakViewsPoint = [...history].sort((a, b) => b.views - a.views)[0];
     const peakClonesPoint = [...history].sort((a, b) => b.clones - a.clones)[0];
@@ -759,7 +843,20 @@ function RepoDetailPage() {
       conversionRatio: conversionRatio.toFixed(1),
       starGrowth,
     };
-  }, [history]);
+  }, [history, repo]);
+
+  if (isSessionLoading || isHistoryLoading || !repo) {
+    return (
+      <div className="flex-1 flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <RotateCw className="animate-spin text-[#4ca679]" size={24} />
+          <span className="text-xs text-[#8a9a86] tracking-widest">
+            [LOADING_REPOSITORY_DETAILS]
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 flex flex-col p-6 max-w-6xl mx-auto w-full gap-6 animate-technical-fade-in">

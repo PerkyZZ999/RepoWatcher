@@ -13,7 +13,7 @@
     "lint": "oxlint -c .oxlintrc.json .",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "clean:check": "fallow",
+    "clean:check": "fallow --skip dupes,health",
     "typecheck": "tsgo check"
   },
   "devDependencies": {

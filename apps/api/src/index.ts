@@ -247,6 +247,18 @@ const app = new Elysia()
 
         const githubRepos: any[] = await reposRes.json();
 
+        // Get user's GitHub login username dynamically from returned owner logins or fallback to /user fetch
+        let githubLogin = "";
+        if (githubRepos.length > 0) {
+          githubLogin = githubRepos[0].owner.login;
+        } else {
+          const userRes = await fetch("https://api.github.com/user", { headers });
+          if (userRes.ok) {
+            const githubUser = await userRes.json();
+            githubLogin = githubUser.login;
+          }
+        }
+
         // 4. Retrieve local views and clones aggregates from DB (Select Only Needed Columns)
         const localStats = await db
           .select({
@@ -255,7 +267,7 @@ const app = new Elysia()
             clones: repoTrafficDaily.clones,
           })
           .from(repoTrafficDaily)
-          .where(like(repoTrafficDaily.repoId, `${session.user.name || "%"}/%`));
+          .where(like(repoTrafficDaily.repoId, `${githubLogin || "%"}/%`));
 
         // Group local aggregates by repoId
         const aggregates = new Map<string, { views: number; clones: number }>();
@@ -368,7 +380,32 @@ const app = new Elysia()
       }
 
       // Secure check: verify the repo belongs to the logged-in user
-      const userPrefix = `${session.user.name}/`;
+      let githubLogin = "";
+      if (env.QA_TEST_MODE === "true" && session.user.id === "mock-user-id") {
+        githubLogin = "PerkyZZ999";
+      } else {
+        const token = await getGitHubAccessToken(session.user.id);
+        if (token) {
+          const userRes = await fetch("https://api.github.com/user", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/vnd.github+json",
+              "User-Agent": "RepoWatcher-API",
+            },
+          });
+          if (userRes.ok) {
+            const githubUser = await userRes.json();
+            githubLogin = githubUser.login;
+          }
+        }
+      }
+
+      if (!githubLogin) {
+        set.status = 500;
+        return { error: "Failed to resolve GitHub username" };
+      }
+
+      const userPrefix = `${githubLogin}/`;
       if (!repoId.startsWith(userPrefix)) {
         log.audit.deny("Forbidden: repository does not belong to user", {
           action: "repo.viewHistory",
