@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "./schema";
 
 // Determine local vs production cloud parameters
-const databaseUrl = Bun.env.DATABASE_URL || "file:local.db";
+const databaseUrl = Bun.env.DATABASE_URL || "file:../../local.db";
 const authToken = Bun.env.DATABASE_AUTH_TOKEN;
 
 export const client = createClient({
