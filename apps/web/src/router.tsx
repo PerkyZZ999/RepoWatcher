@@ -330,7 +330,7 @@ function DashboardPage() {
   const rowVirtualizer = useVirtualizer({
     count: filteredRepos.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => 80,
+    estimateSize: () => 48,
     overscan: 5,
   });
 
@@ -420,6 +420,85 @@ function DashboardPage() {
         </div>
       </div>
 
+      {/* Repository Comparison Section */}
+      {repos.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-6 border border-[#222930] rounded-sm bg-[#14181c] animate-technical-fade-in">
+          {/* Views Comparison Chart */}
+          <div className="flex flex-col gap-3">
+            <div className="flex justify-between items-center border-b border-[#222930]/30 pb-2">
+              <span className="text-[10px] text-[#8a9a86] font-bold uppercase tracking-wider">
+                REPOSITORY COMPARISON (VIEWS)
+              </span>
+              <Eye size={14} className="text-[#4ca679]" />
+            </div>
+            <div className="flex flex-col gap-2">
+              {[...repos]
+                .sort((a, b) => b.views - a.views)
+                .slice(0, 5)
+                .map((r) => {
+                  const maxViews = Math.max(...repos.map((x) => x.views), 1);
+                  const percentage = (r.views / maxViews) * 100;
+                  return (
+                    <div key={r.id} className="flex flex-col gap-1">
+                      <div className="flex justify-between text-[10px]">
+                        <span className="text-[#e2e8f0] font-semibold truncate max-w-[200px]">
+                          {r.name}
+                        </span>
+                        <span className="text-[#4ca679] font-mono font-bold">
+                          {r.views.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="w-full bg-[#0d0f11] h-1.5 rounded-sm overflow-hidden border border-[#222930]/30">
+                        <div
+                          className="bg-[#4ca679] h-full rounded-sm transition-all duration-300"
+                          style={{ width: `${percentage}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+
+          {/* Clones Comparison Chart */}
+          <div className="flex flex-col gap-3">
+            <div className="flex justify-between items-center border-b border-[#222930]/30 pb-2">
+              <span className="text-[10px] text-[#8a9a86] font-bold uppercase tracking-wider">
+                REPOSITORY COMPARISON (CLONES)
+              </span>
+              <GitFork size={14} className="text-[#d98d5b]" />
+            </div>
+            <div className="flex flex-col gap-2">
+              {[...repos]
+                .sort((a, b) => b.clones - a.clones)
+                .slice(0, 5)
+                .map((r) => {
+                  const maxClones = Math.max(...repos.map((x) => x.clones), 1);
+                  const percentage = (r.clones / maxClones) * 100;
+                  return (
+                    <div key={r.id} className="flex flex-col gap-1">
+                      <div className="flex justify-between text-[10px]">
+                        <span className="text-[#e2e8f0] font-semibold truncate max-w-[200px]">
+                          {r.name}
+                        </span>
+                        <span className="text-[#d98d5b] font-mono font-bold">
+                          {r.clones.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="w-full bg-[#0d0f11] h-1.5 rounded-sm overflow-hidden border border-[#222930]/30">
+                        <div
+                          className="bg-[#d98d5b] h-full rounded-sm transition-all duration-300"
+                          style={{ width: `${percentage}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Filters and Controls */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border border-[#222930] rounded-sm bg-[#14181c]">
         {/* Search */}
@@ -455,7 +534,7 @@ function DashboardPage() {
       {/* Repositories Technical Grid/List */}
       <div className="flex flex-col border border-[#222930] rounded-sm bg-[#14181c] overflow-hidden">
         {/* Table Header */}
-        <div className="grid grid-cols-12 px-4 py-3 border-b border-[#222930] bg-[#0d0f11] text-[10px] text-[#8a9a86] font-bold uppercase tracking-wider z-10">
+        <div className="grid grid-cols-12 px-4 py-2 border-b border-[#222930] bg-[#0d0f11] text-[9px] text-[#8a9a86] font-bold uppercase tracking-wider z-10">
           <div className="col-span-5 sm:col-span-6">Repository info</div>
           <div className="col-span-2 text-right">Stars</div>
           <div className="col-span-2 text-right">Views</div>
@@ -489,21 +568,20 @@ function DashboardPage() {
                       height: `${virtualItem.size}px`,
                       transform: `translateY(${virtualItem.start}px)`,
                     }}
-                    className="grid grid-cols-12 px-4 py-3 items-center hover:bg-[#14181c] border-b border-[#222930] border-l-2 border-l-transparent hover:border-l-[#4ca679] transition-all duration-150 pl-[14px]"
+                    className="grid grid-cols-12 px-4 items-center hover:bg-[#14181c] border-b border-[#222930] border-l-2 border-l-transparent hover:border-l-[#4ca679] transition-all duration-150 pl-[14px]"
                   >
-                    <div className="col-span-5 sm:col-span-6 flex flex-col gap-1 pr-4">
+                    <div className="col-span-5 sm:col-span-6 flex flex-col justify-center pr-4">
                       <Link
                         to={`/repo/${repo.id}`}
-                        className="text-sm font-bold text-[#e2e8f0] hover:text-[#4ca679] hover:underline flex items-center gap-1.5 transition-colors duration-150"
+                        className="text-xs font-bold text-[#e2e8f0] hover:text-[#4ca679] hover:underline flex items-center gap-1.5 transition-colors duration-150"
                       >
                         {repo.name}
                       </Link>
-                      <span className="text-xs text-[#8a9a86] line-clamp-1">
-                        {repo.description}
-                      </span>
-                      <span className="text-[10px] text-[#8a9a86] mt-0.5">
-                        SYS_STATUS: Active edge tracking enabled
-                      </span>
+                      {repo.description && (
+                        <span className="text-[10px] text-[#8a9a86] line-clamp-1 leading-normal">
+                          {repo.description}
+                        </span>
+                      )}
                     </div>
                     <div className="col-span-2 text-right text-xs font-semibold text-[#e2e8f0]">
                       {repo.stars.toLocaleString()}
@@ -516,7 +594,7 @@ function DashboardPage() {
                     </div>
                     <div className="col-span-1 flex justify-center">
                       <Link to={`/repo/${repo.id}`} className="text-[#8a9a86] hover:text-[#e2e8f0]">
-                        <ChevronRight size={16} />
+                        <ChevronRight size={14} />
                       </Link>
                     </div>
                   </div>
@@ -634,6 +712,49 @@ function RepoDetailPage() {
           },
         ];
 
+  // Dynamic Counter Calculations based on history points
+  const totalViews = useMemo(() => {
+    if (history.length === 0) return repo.views;
+    return history.reduce((sum, p) => sum + p.views, 0);
+  }, [history, repo.views]);
+
+  const totalClones = useMemo(() => {
+    if (history.length === 0) return repo.clones;
+    return history.reduce((sum, p) => sum + p.clones, 0);
+  }, [history, repo.clones]);
+
+  // Premium Analytics Insights calculations
+  const insights = useMemo(() => {
+    if (history.length === 0) return null;
+
+    const peakViewsPoint = [...history].sort((a, b) => b.views - a.views)[0];
+    const peakClonesPoint = [...history].sort((a, b) => b.clones - a.clones)[0];
+
+    const sumViews = history.reduce((sum, p) => sum + p.views, 0);
+    const sumClones = history.reduce((sum, p) => sum + p.clones, 0);
+    const avgViews = sumViews / history.length;
+    const avgClones = sumClones / history.length;
+
+    // Clones-to-views interaction/engagement percentage
+    const conversionRatio = sumViews > 0 ? (sumClones / sumViews) * 100 : 0;
+
+    // Star velocity
+    const firstPoint = history[0];
+    const lastPoint = history[history.length - 1];
+    const starGrowth = lastPoint.stars - firstPoint.stars;
+
+    return {
+      peakViews: peakViewsPoint.views,
+      peakViewsDate: peakViewsPoint.date,
+      peakClones: peakClonesPoint.clones,
+      peakClonesDate: peakClonesPoint.date,
+      avgViews: avgViews.toFixed(1),
+      avgClones: avgClones.toFixed(1),
+      conversionRatio: conversionRatio.toFixed(1),
+      starGrowth,
+    };
+  }, [history]);
+
   return (
     <div className="flex-1 flex flex-col p-6 max-w-6xl mx-auto w-full gap-6 animate-technical-fade-in">
       {/* Navigation Header */}
@@ -670,6 +791,50 @@ function RepoDetailPage() {
         </div>
       </div>
 
+      {/* Analytics Insights Panel */}
+      {insights && (
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 p-5 border border-[#222930] rounded-sm bg-[#14181c]">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[9px] text-[#8a9a86] tracking-wider uppercase font-bold">
+              DAILY AVERAGES
+            </span>
+            <span className="text-xs font-bold text-[#e2e8f0]">
+              <span className="text-[#4ca679]">{insights.avgViews}</span> views /{" "}
+              <span className="text-[#d98d5b]">{insights.avgClones}</span> clones
+            </span>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[9px] text-[#8a9a86] tracking-wider uppercase font-bold">
+              PEAK TRAFFIC DATES
+            </span>
+            <span className="text-[11px] text-[#e2e8f0] leading-relaxed">
+              Views: <span className="font-bold text-[#4ca679]">{insights.peakViews}</span> (
+              {insights.peakViewsDate.substring(5)})<br />
+              Clones: <span className="font-bold text-[#d98d5b]">{insights.peakClones}</span> (
+              {insights.peakClonesDate.substring(5)})
+            </span>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[9px] text-[#8a9a86] tracking-wider uppercase font-bold">
+              ENGAGEMENT RATIO
+            </span>
+            <span className="text-xs font-bold text-[#d98d5b]">
+              {insights.conversionRatio}%{" "}
+              <span className="text-[10px] text-[#8a9a86] font-normal">clones/views</span>
+            </span>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[9px] text-[#8a9a86] tracking-wider uppercase font-bold">
+              STAR VELOCITY
+            </span>
+            <span className="text-xs font-bold text-[#4ca679]">
+              +{insights.starGrowth}{" "}
+              <span className="text-[10px] text-[#8a9a86] font-normal">stars gained</span>
+            </span>
+          </div>
+        </div>
+      )}
+
       {/* Time Series Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Views Chart */}
@@ -680,7 +845,7 @@ function RepoDetailPage() {
                 DAILY TRAFFIC (VIEWS)
               </span>
               <span className="text-xl font-bold text-[#4ca679] mt-0.5">
-                {repo.views.toLocaleString()} Total views
+                {totalViews.toLocaleString()} Total views
               </span>
             </div>
             <Eye size={18} className="text-[#4ca679]" />
@@ -701,7 +866,7 @@ function RepoDetailPage() {
                 DAILY TRAFFIC (CLONES)
               </span>
               <span className="text-xl font-bold text-[#d98d5b] mt-0.5">
-                {repo.clones.toLocaleString()} Total clones
+                {totalClones.toLocaleString()} Total clones
               </span>
             </div>
             <GitFork size={18} className="text-[#d98d5b]" />
