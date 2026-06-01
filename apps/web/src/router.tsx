@@ -571,14 +571,20 @@ function DashboardPage() {
                     className="grid grid-cols-12 px-4 items-center hover:bg-[#14181c] border-b border-[#222930] border-l-2 border-l-transparent hover:border-l-[#4ca679] transition-all duration-150 pl-[14px]"
                   >
                     <div className="col-span-5 sm:col-span-6 flex flex-col justify-center pr-4">
-                      <Link
-                        to={`/repo/${repo.id}`}
-                        className="text-xs font-bold text-[#e2e8f0] hover:text-[#4ca679] hover:underline flex items-center gap-1.5 transition-colors duration-150"
-                      >
-                        {repo.name}
-                      </Link>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          to={`/repo/${repo.id}`}
+                          className="text-xs font-bold text-[#e2e8f0] hover:text-[#4ca679] hover:underline flex items-center gap-1.5 transition-colors duration-150"
+                        >
+                          {repo.name}
+                        </Link>
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-[#4ca679]/10 border border-[#4ca679]/20 text-[#4ca679] text-[8px] font-mono uppercase tracking-wider select-none">
+                          <span className="w-1 h-1 rounded-full bg-[#4ca679] animate-pulse" />
+                          Active
+                        </span>
+                      </div>
                       {repo.description && (
-                        <span className="text-[10px] text-[#8a9a86] line-clamp-1 leading-normal">
+                        <span className="text-[10px] text-[#8a9a86] line-clamp-1 leading-normal mt-0.5">
                           {repo.description}
                         </span>
                       )}
@@ -771,10 +777,16 @@ function RepoDetailPage() {
       {/* Repo Details Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#222930] pb-6 bg-[#14181c] p-6 rounded-sm border">
         <div className="flex flex-col gap-1">
-          <span className="text-[#8a9a86] text-[10px] tracking-widest uppercase">
-            INSIGHTS FOR:
-          </span>
-          <h1 className="text-3xl font-extrabold text-[#e2e8f0] tracking-tight flex items-center gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-[#8a9a86] text-[10px] tracking-widest uppercase">
+              INSIGHTS FOR:
+            </span>
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-[#4ca679]/10 border border-[#4ca679]/20 text-[#4ca679] text-[8px] font-mono uppercase tracking-wider select-none">
+              <span className="w-1 h-1 rounded-full bg-[#4ca679] animate-pulse" />
+              Live Edge Tracking Enabled
+            </span>
+          </div>
+          <h1 className="text-3xl font-extrabold text-[#e2e8f0] tracking-tight flex items-center gap-2 mt-0.5">
             {repo.owner} / <span className="text-[#d98d5b]">{repo.name}</span>
           </h1>
           <p className="text-xs text-[#8a9a86] mt-1.5 leading-relaxed max-w-2xl">
