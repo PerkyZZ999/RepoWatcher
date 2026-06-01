@@ -1,52 +1,139 @@
-# RepoWatcher
+# 👁️ RepoWatcher
 
-RepoWatcher is a modern web application that enables developers and open-source maintainers to link their GitHub accounts and view detailed repository insights—including traffic, views, clones, referrers, and star growth—across all of their repositories in a single, beautiful dashboard, as well as in dedicated single-page views per repository.
+RepoWatcher is a modern, high-performance, edge-native repository insights application designed to bypass GitHub's 14-day traffic retention limit. By securely linking your GitHub account, it persistently aggregates and archives daily view and clone data, rendering a highly technical, beautiful minimalist developer dashboard.
 
-## Problem Statement
+Built as a high-performance **Bun Monorepo**, RepoWatcher utilizes a 100% type-safe RPC treaty between a React 19 frontend and an ElysiaJS backend, backed by Drizzle ORM and Turso (libSQL)/SQLite, with secure forensic logging powered by Evlog.
 
-Developers and open-source maintainers want to track the reach, growth, and audience of their repositories. However, GitHub only stores traffic data (views, clones, referrers, popular paths) for the **last 14 days**. Once that window passes, historical insights are lost forever. Additionally, viewing these metrics for multiple repositories requires navigating to the individual settings page of each repository one by one, which is highly time-consuming and tedious.
+---
 
-## Target Audience
+## 🌲 Zen Forest Copper Aesthetic
 
-Individual developers, open-source maintainers, and small software teams who manage multiple repositories on GitHub and need a centralized, long-term analytical view of their projects' engagement and popularity.
+RepoWatcher features a technical, minimalist terminal-inspired aesthetic centered around a balanced, grounded HSL palette:
+- **Background**: Slate Obsidian (`#0d0f11`)
+- **Containers**: Rich Charcoal (`#14181c`)
+- **Dividers & Borders**: Dark Slate (`#222930`)
+- **Primary Highlight**: Forest Jade Green (`#4ca679`) (Views, growth, synchronization)
+- **Secondary Highlight**: Warm Copper (`#d98d5b`) (Clones, stars, interaction warnings)
+- **Primary Text**: Soft White (`#e2e8f0`)
+- **Secondary Text**: Sage/Moss Gray (`#8a9a86`)
 
-## Core Value Proposition
+---
 
-RepoWatcher connects securely to your GitHub account and aggregate all your repository insights into a single dashboard, automatically backing up traffic data daily to Turso so you retain a **lifetime history** of views, clones, referrers, and stars, visualized through gorgeous, high-performance charts.
+## ⚡ Key Features
 
-## MVP Scope
+- **Lifetime Traffic History**: Automatically backups and aggregates your repository views, clones, stars, and growth data beyond the 14-day GitHub API restriction.
+- **100% Type-Safe API**: End-to-end type safety leveraging Elysia **Eden Treaty**. The React client directly imports the Elysia route type signatures for compile-time validation.
+- **Vibrant Interactive Telemetry**: Custom mathematical canvas line networks, interactive responsive charts, and fluid layout panels.
+- **Better Auth Integrations**: Out-of-the-box secure OAuth onboarding using GitHub credentials, encrypted tokens, and active session guards.
+- **QA Test Mode & Dev Shell**: Supports a zero-credentials offline QA sandbox mode with mock session interceptors and high-fidelity simulated traffic generators.
+- **Forensic Audit Trails**: Rigorous telemetry compliant with compliance standards using `evlog` structured wide-event JSONL logs.
 
-The minimum viable version must include:
+---
 
-1. **GitHub OAuth & Authentication**: Secure user onboarding and authentication using [BetterAuth](https://better-auth.com) with the GitHub provider.
-2. **Unified Insights Dashboard**: A single-page dashboard displaying aggregated stats across all repositories (total views, clones, referrer list, popular paths, and star counts) with search and filtering.
-3. **Repository Detail Page**: A dedicated page for each repository showing interactive, long-term historical charts (views, clones, stars trend over time) powered by React 19, TailwindCSS v4, and ArkUI.
-4. **Automated Background Sync Worker**: A Bun-powered background sync job that runs daily to query the GitHub Traffic API and persist daily views, clones, and referrers in a database.
-5. **Observability & Health Check**: Beautiful structured server-side and client-side logging using [Evlog](https://www.evlog.dev).
+## 🛠️ Technology Stack
 
-### Explicitly out of scope for MVP:
+| Layer | Technology |
+|---|---|
+| **Runtime & Monorepo** | [Bun](https://bun.sh/) (v1.3+ workspaces) |
+| **Frontend** | [React 19](https://react.dev/), [Vite](https://vite.dev/), [Tailwind CSS v4](https://tailwindcss.com/), [Ark UI](https://ark-ui.com/), [TanStack Router](https://tanstack.com/router), [TanStack Form & Query](https://tanstack.com/) |
+| **Backend** | [ElysiaJS](https://elysiajs.com/), [TypeBox](https://github.com/sinclairzx81/typebox), [Better Auth](https://better-auth.com/) |
+| **Database** | [Drizzle ORM](https://orm.drizzle.team/), [Turso](https://turso.tech/) (libSQL) / local SQLite |
+| **Observability** | [Evlog](https://www.evlog.dev/) (Wide-events telemetry, secure file system drains, redact filters) |
+| **Code Quality** | [Oxlint](https://oxc.rs/docs/guide/usage/linter.html), [Oxfmt](https://oxc.rs/docs/guide/usage/formatter.html), [Fallow](https://github.com/carlmjohnson/fallow), [tsgo check](https://typescript.org/) (TypeScript 7.0 parallel checker) |
 
-- Advanced AI-powered repo analysis or issue/PR sentiment analysis.
-- Multi-user teams or collaborative workspace permissions (individual accounts only for MVP).
-- Automated sharing to Twitter/Mastodon/LinkedIn.
-- Email digest newsletters (deferred to v1.1).
+---
 
-## Success Criteria
+## 🚀 Getting Started
 
-| #   | Criterion             | Target               | Measurement Method                                                        |
-| --- | --------------------- | -------------------- | ------------------------------------------------------------------------- |
-| 1   | Onboarding Speed      | < 30 seconds         | Time from hitting landing page to viewing OAuth-linked repos.             |
-| 2   | High API Performance  | p95 < 150ms          | API endpoint response time monitored via Evlog.                           |
-| 3   | Fast Client Load Time | LCP < 1.2s           | Client bundle loading and rendering measured in Chrome DevTools.          |
-| 4   | No Data Loss          | 100% daily retention | Database verification that cron sync successfully records metrics daily.  |
-| 5   | Clean Codebase        | 0 linter errors      | Code verified with Oxlint, formatted with Oxfmt, and audited with Fallow. |
+### 1. Installation
+Install project dependencies at the monorepo root:
+```bash
+bun install
+```
 
-## Constraints
+### 2. Configuration Setup
+Create your local environment files. Copy the development template:
+```bash
+cp .env.development .env
+```
+Ensure you fill in your credentials (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and `BETTER_AUTH_SECRET`) in your local configuration.
 
-See [CONSTRAINTS.md](docs/CONSTRAINTS.md) for full constraint documentation.
+### 3. Database Migration
+Initialize and apply Drizzle SQL schema migrations to your local SQLite database:
+```bash
+# Generate schema SQL
+bun --filter db db:generate
 
-## Next Steps
+# Apply migrations to your local database
+bun --filter db db:migrate
+```
 
-1. Run `stack-probe` skill to research and validate technology choices.
-2. Run `grill-with-docs` skill to lock in architectural decisions.
-3. Run `spike-validation` skill to write throwaway code validating secure OAuth and GitHub Traffic API fetching.
+### 4. Running the Development Server
+RepoWatcher includes a declassified startup shell script `start.sh` supporting targeted modes:
+
+```bash
+# Run with local development configurations (.env.development -> .env)
+./start.sh --dev
+
+# Run with local production configurations (.env.production -> .env)
+./start.sh --prod
+
+# Run offline in simulated QA Test Mode (No GitHub OAuth or DB credentials required)
+./start.sh --qa
+```
+
+The app will start concurrently:
+- **Vite Web Client**: http://localhost:5173
+- **Elysia API Server**: http://localhost:3000
+
+---
+
+## 🛡️ Telemetry & Security Audits
+
+RepoWatcher uses a robust structured event log strategy under `.evlog/` using secure file system drains. 
+
+It tracks forensic activities—actions, stable actors (`user.id`), targets, and outcomes (`success` / `failure` / `denied`)—for sensitive mutating operations and auth checks:
+- **Manual Repository Synchronization**: `/api/sync` (`repo.sync`)
+- **Admin Batch Runner**: `/api/admin/sync-all` (`admin.syncAll`)
+- **Access Authorization Denials**: Automated `log.audit.deny` execution on session authentication check failures and repository ownership violations.
+
+Local structured telemetry log outputs are securely configured in `.gitignore` to prevent any data exposure in version control.
+
+---
+
+## 💅 Development & Code Quality Gates
+
+We enforce strict pre-commit quality gates. Verify your changes before proposing commits:
+
+```bash
+# Execute unit & integration test suites
+bun test
+
+# Go-based TypeScript 7.0 compilation check
+bun run typecheck
+
+# Oxlint static analysis scan
+bun run lint
+
+# Oxfmt style check
+bun run format:check
+
+# Oxfmt auto-format execution
+bun run format
+
+# Fallow dead-code and unused export scan
+bun run clean:check
+```
+
+---
+
+## 📝 Authors & Contributors
+
+- **PerkyZZ999** (Lead Engineer)
+- **AI Coding Assistant** (Pair Programmer)
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
