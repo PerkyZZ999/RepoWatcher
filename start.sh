@@ -76,6 +76,12 @@ elif [ ! -f ".env" ]; then
   fi
 fi
 
+# Ensure workspace packages have access to the active environment variables
+if [ -f ".env" ]; then
+  cp .env apps/api/.env
+  cp .env packages/db/.env
+fi
+
 # 4. Trigger Workspace Launch
 echo -e "${FG_JADE}${STYLE_BOLD}👁️  REPO_WATCHER WORKSPACE DEV SUITE${STYLE_RESET}"
 echo -e "${FG_SAGE}================================================================${STYLE_RESET}"
