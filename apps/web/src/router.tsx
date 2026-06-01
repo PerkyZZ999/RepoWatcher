@@ -25,6 +25,24 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useSession } from "./hooks/useSession";
 import { TrafficChart } from "./components/TrafficChart";
 import { api } from "./lib/eden";
+import { authClient } from "./lib/auth-client";
+import { NetworkBackground } from "./components/NetworkBackground";
+
+// ============================================================================
+// Shared Types
+// ============================================================================
+
+interface RepoSummary {
+  id: string;
+  owner: string;
+  name: string;
+  description: string;
+  stars: number;
+  views: number;
+  clones: number;
+  updatedDaysAgo: number;
+  growthRate: number;
+}
 
 // ============================================================================
 // 1. Root Layout Route
@@ -35,10 +53,6 @@ const rootRoute = createRootRoute({
 
 function RootLayout() {
   const { user, isLoading, logout } = useSession();
-
-  React.useEffect(() => {
-    const _api = api;
-  }, []);
 
   return (
     <div className="flex flex-col min-h-screen bg-[#0d0f11] text-[#e2e8f0] font-mono selection:bg-[#4ca679] selection:text-[#0d0f11]">
@@ -120,100 +134,117 @@ function LandingPage() {
     }
   }, [isAuthenticated, navigate]);
 
-  const handleLinkGithub = () => {
-    window.location.href =
-      "/api/auth/login/github?callbackURL=" +
-      encodeURIComponent(window.location.origin + "/dashboard");
+  const handleLinkGithub = async () => {
+    await authClient.signIn.social({
+      provider: "github",
+      callbackURL: "/dashboard",
+    });
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-8 max-w-4xl mx-auto text-center gap-8 my-auto">
-      <div className="flex flex-col gap-3">
-        <div className="inline-flex self-center items-center gap-1.5 px-2.5 py-0.5 border border-[#222930] rounded-sm bg-[#14181c] text-[#d98d5b] text-[10px] uppercase tracking-wider mb-2">
-          ⚡ Bypassing GitHub's 14-day limit
-        </div>
-        <h1 className="text-4xl font-extrabold tracking-tight text-[#e2e8f0]">
-          Lifetime analytics for your <span className="text-[#d98d5b]">GitHub Repositories</span>.
-        </h1>
-        <p className="text-sm text-[#8a9a86] max-w-2xl mx-auto leading-relaxed mt-2">
-          GitHub's Traffic API only retains daily views and clones for 14 days. RepoWatcher securely
-          connects to your account, takes daily cron snapshots, and stores them in a Turso edge
-          database so you retain your historical insights forever.
-        </p>
-      </div>
+    <div className="flex-1 flex flex-col justify-center relative crt-container overflow-hidden min-h-[calc(100vh-116px)]">
+      {/* Interactive Node Mesh Canvas */}
+      <NetworkBackground />
 
-      {/* Bento Grid Analytics Features */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-3xl mt-4">
-        <div className="flex flex-col p-6 rounded-sm bg-[#14181c] border border-[#222930] text-left gap-4 hover:border-[#4ca679] transition-colors duration-300">
-          <div className="flex items-center justify-between text-[#8a9a86]">
-            <span className="text-[10px] font-semibold tracking-wider uppercase">
-              [01] Traffic Metrics
+      {/* Retro scanline screen overlay */}
+      <div className="crt-overlay" />
+      <div className="crt-scanline" />
+
+      {/* Landing content wrapper with technical scale-in */}
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-8 max-w-4xl mx-auto text-center gap-8 my-auto animate-technical-fade-in">
+        <div className="flex flex-col gap-3">
+          <div className="inline-flex self-center items-center gap-1.5 px-2.5 py-0.5 border border-[#222930] rounded-sm bg-[#14181c] text-[#d98d5b] text-[10px] uppercase tracking-wider mb-2 animate-pulse">
+            ⚡ Bypassing GitHub's 14-day limit
+          </div>
+          <h1 className="text-4xl font-extrabold tracking-tight text-[#e2e8f0]">
+            Lifetime analytics for your{" "}
+            <span className="text-[#d98d5b] hover:underline decoration-1 decoration-dotted">
+              GitHub Repositories
             </span>
-            <Eye size={18} className="text-[#4ca679] stroke-[1.5]" />
+            .
+          </h1>
+          <p className="text-sm text-[#8a9a86] max-w-2xl mx-auto leading-relaxed mt-2">
+            GitHub's Traffic API only retains daily views and clones for 14 days. RepoWatcher
+            securely connects to your account, takes daily cron snapshots, and stores them in a
+            Turso edge database so you retain your historical insights forever.
+          </p>
+        </div>
+
+        {/* Bento Grid Analytics Features with custom lift-glow transitions */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-3xl mt-4">
+          <div className="flex flex-col p-6 rounded-sm bg-[#14181c] border border-[#222930] text-left gap-4 tech-card-jade">
+            <div className="flex items-center justify-between text-[#8a9a86]">
+              <span className="text-[10px] font-semibold tracking-wider uppercase">
+                [01] Traffic Metrics
+              </span>
+              <Eye size={18} className="text-[#4ca679] stroke-[1.5]" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-2xl font-bold text-[#e2e8f0]">Lifetime</span>
+              <span className="text-xs text-[#8a9a86] mt-1">Daily views and uniques tracking</span>
+            </div>
           </div>
-          <div className="flex flex-col">
-            <span className="text-2xl font-bold text-[#e2e8f0]">Lifetime</span>
-            <span className="text-xs text-[#8a9a86] mt-1">Daily views and uniques tracking</span>
+
+          <div className="flex flex-col p-6 rounded-sm bg-[#14181c] border border-[#222930] text-left gap-4 tech-card-copper">
+            <div className="flex items-center justify-between text-[#8a9a86]">
+              <span className="text-[10px] font-semibold tracking-wider uppercase">
+                [02] Interaction
+              </span>
+              <GitFork size={18} className="text-[#d98d5b] stroke-[1.5]" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-2xl font-bold text-[#e2e8f0]">Retention</span>
+              <span className="text-xs text-[#8a9a86] mt-1">Clones, popular paths, referrers</span>
+            </div>
+          </div>
+
+          <div className="flex flex-col p-6 rounded-sm bg-[#14181c] border border-[#222930] text-left gap-4 tech-card-jade">
+            <div className="flex items-center justify-between text-[#8a9a86]">
+              <span className="text-[10px] font-semibold tracking-wider uppercase">
+                [03] Growth
+              </span>
+              <Star size={18} className="text-[#d98d5b] stroke-[1.5]" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-2xl font-bold text-[#e2e8f0]">Persisted</span>
+              <span className="text-xs text-[#8a9a86] mt-1">Star history and audience reach</span>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-col p-6 rounded-sm bg-[#14181c] border border-[#222930] text-left gap-4 hover:border-[#d98d5b] transition-colors duration-300">
-          <div className="flex items-center justify-between text-[#8a9a86]">
-            <span className="text-[10px] font-semibold tracking-wider uppercase">
-              [02] Interaction
-            </span>
-            <GitFork size={18} className="text-[#d98d5b] stroke-[1.5]" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-2xl font-bold text-[#e2e8f0]">Retention</span>
-            <span className="text-xs text-[#8a9a86] mt-1">Clones, popular paths, referrers</span>
-          </div>
-        </div>
-
-        <div className="flex flex-col p-6 rounded-sm bg-[#14181c] border border-[#222930] text-left gap-4 hover:border-[#4ca679] transition-colors duration-300">
-          <div className="flex items-center justify-between text-[#8a9a86]">
-            <span className="text-[10px] font-semibold tracking-wider uppercase">[03] Growth</span>
-            <Star size={18} className="text-[#d98d5b] stroke-[1.5]" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-2xl font-bold text-[#e2e8f0]">Persisted</span>
-            <span className="text-xs text-[#8a9a86] mt-1">Star history and audience reach</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Action Button */}
-      <div className="flex flex-col items-center gap-4 mt-6">
-        {isLoading ? (
-          <button
-            className="flex items-center gap-2.5 px-6 py-3 rounded-sm bg-[#222930] text-[#8a9a86] text-xs font-semibold"
-            disabled
-          >
-            <RotateCw size={14} className="animate-spin" />
-            SYNCHRONIZING SECURE SESSION...
-          </button>
-        ) : (
-          <button
-            className="flex items-center gap-2.5 px-6 py-3 rounded-sm bg-[#4ca679] hover:bg-opacity-90 active:translate-y-px text-[#0d0f11] text-xs font-semibold tracking-wider uppercase transition-all duration-200 cursor-pointer border-none font-bold"
-            onClick={handleLinkGithub}
-          >
-            <svg
-              height="14"
-              width="14"
-              viewBox="0 0 16 16"
-              fill="currentColor"
-              className="opacity-90"
-              aria-hidden="true"
+        {/* Action Button */}
+        <div className="flex flex-col items-center gap-4 mt-6">
+          {isLoading ? (
+            <button
+              className="flex items-center gap-2.5 px-6 py-3 rounded-sm bg-[#222930] text-[#8a9a86] text-xs font-semibold"
+              disabled
             >
-              <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.35 3.12.91 0 .64.01 1.24.01 1.41 0 .21-.15.47-.55.38A8.013 8.013 0 0 1 0 8c0-4.42 3.58-8 8-8z" />
-            </svg>
-            Link GitHub Account
-          </button>
-        )}
-        <span className="text-[10px] text-[#8a9a86] flex items-center gap-1.5 justify-center">
-          <Activity size={10} className="text-[#52b788] animate-pulse" />
-          Active edge synchronization pipeline running
-        </span>
+              <RotateCw size={14} className="animate-spin" />
+              SYNCHRONIZING SECURE SESSION...
+            </button>
+          ) : (
+            <button
+              className="flex items-center gap-2.5 px-6 py-3 rounded-sm bg-[#4ca679] hover:bg-opacity-95 active:translate-y-px text-[#0d0f11] text-xs font-bold tracking-wider uppercase transition-all duration-200 cursor-pointer border border-transparent shadow-[0_0_10px_rgba(76,166,121,0.15)] hover:shadow-[0_0_18px_rgba(76,166,121,0.45)] hover:scale-[1.01]"
+              onClick={handleLinkGithub}
+            >
+              <svg
+                height="14"
+                width="14"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                className="opacity-90"
+                aria-hidden="true"
+              >
+                <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.35 3.12.91 0 .64.01 1.24.01 1.41 0 .21-.15.47-.55.38A8.013 8.013 0 0 1 0 8c0-4.42 3.58-8 8-8z" />
+              </svg>
+              Link GitHub Account
+            </button>
+          )}
+          <span className="text-[10px] text-[#8a9a86] flex items-center gap-1.5 justify-center">
+            <Activity size={10} className="text-[#52b788] animate-pulse" />
+            Active edge synchronization pipeline running
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -246,18 +277,22 @@ function DashboardPage() {
 
   // Load repositories from server via TanStack Query and Eden Treaty
   const {
-    data: repos = [],
+    data: repos = [] as RepoSummary[],
     isLoading: isReposLoading,
     refetch: refetchRepos,
-  } = useQuery({
+  } = useQuery<RepoSummary[]>({
     queryKey: ["repos"],
     // fallow-ignore-next-line complexity
     queryFn: async () => {
       const res = await api.api.repos.get();
       if (res.error) {
-        throw new Error((res.error.value as any)?.error || "Failed to fetch repositories");
+        const msg =
+          res.error.value && "error" in res.error.value
+            ? res.error.value.error
+            : "Failed to fetch repositories";
+        throw new Error(msg);
       }
-      return (res.data as any[]) || [];
+      return (res.data as RepoSummary[]) || [];
     },
     enabled: isAuthenticated,
   });
@@ -267,7 +302,9 @@ function DashboardPage() {
     mutationFn: async () => {
       const res = await api.api.sync.post();
       if (res.error) {
-        throw new Error(res.error.value as string);
+        const msg =
+          res.error.value && "error" in res.error.value ? res.error.value.error : "Sync failed";
+        throw new Error(msg);
       }
       return res.data;
     },
@@ -402,7 +439,9 @@ function DashboardPage() {
           <span className="text-[#8a9a86] text-[10px]">SORT BY:</span>
           <select
             value={sortBy}
-            onChange={(e: any) => setSortBy(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+              setSortBy(e.target.value as typeof sortBy)
+            }
             className="bg-[#0d0f11] border border-[#222930] rounded-sm px-2 py-1 text-xs text-[#e2e8f0] focus:border-[#4ca679] focus:outline-none cursor-pointer"
           >
             <option value="views">Views count</option>
@@ -450,12 +489,12 @@ function DashboardPage() {
                       height: `${virtualItem.size}px`,
                       transform: `translateY(${virtualItem.start}px)`,
                     }}
-                    className="grid grid-cols-12 px-4 py-3 items-center hover:bg-[#0d0f11] border-b border-[#222930] transition-colors duration-150"
+                    className="grid grid-cols-12 px-4 py-3 items-center hover:bg-[#14181c] border-b border-[#222930] border-l-2 border-l-transparent hover:border-l-[#4ca679] transition-all duration-150 pl-[14px]"
                   >
                     <div className="col-span-5 sm:col-span-6 flex flex-col gap-1 pr-4">
                       <Link
                         to={`/repo/${repo.id}`}
-                        className="text-sm font-bold text-[#e2e8f0] hover:text-[#4ca679] hover:underline flex items-center gap-1.5"
+                        className="text-sm font-bold text-[#e2e8f0] hover:text-[#4ca679] hover:underline flex items-center gap-1.5 transition-colors duration-150"
                       >
                         {repo.name}
                       </Link>
@@ -517,14 +556,19 @@ function RepoDetailPage() {
   }, [isSessionLoading, isAuthenticated, navigate]);
 
   // 1. Fetch repositories list to resolve repo ID to fullname owner/name
-  const { data: repos = [] } = useQuery({
+  const { data: repos = [] as RepoSummary[] } = useQuery<RepoSummary[]>({
     queryKey: ["repos"],
     // fallow-ignore-next-line complexity
     queryFn: async () => {
       const res = await api.api.repos.get();
-      if (res.error)
-        throw new Error((res.error.value as any)?.error || "Failed to fetch repositories");
-      return (res.data as any[]) || [];
+      if (res.error) {
+        const msg =
+          res.error.value && "error" in res.error.value
+            ? res.error.value.error
+            : "Failed to fetch repositories";
+        throw new Error(msg);
+      }
+      return (res.data as RepoSummary[]) || [];
     },
     enabled: isAuthenticated,
   });
@@ -536,7 +580,16 @@ function RepoDetailPage() {
   const repoFullName = repo ? `${repo.owner}/${repo.name}` : "";
 
   // 2. Fetch daily historical records for this specific repo
-  const { data: history = [], isLoading: isHistoryLoading } = useQuery({
+  interface HistoryPoint {
+    date: string;
+    views: number;
+    clones: number;
+    stars: number;
+  }
+
+  const { data: history = [] as HistoryPoint[], isLoading: isHistoryLoading } = useQuery<
+    HistoryPoint[]
+  >({
     queryKey: ["history", repoFullName],
     // fallow-ignore-next-line complexity
     queryFn: async () => {
@@ -544,9 +597,13 @@ function RepoDetailPage() {
         $query: { repoId: repoFullName },
       });
       if (res.error) {
-        throw new Error((res.error.value as any)?.error || "Failed to fetch historical trends");
+        const msg =
+          res.error.value && "error" in res.error.value
+            ? res.error.value.error
+            : "Failed to fetch historical trends";
+        throw new Error(msg);
       }
-      return (res.data as any[]) || [];
+      return (res.data as HistoryPoint[]) || [];
     },
     enabled: !!repoFullName,
   });
@@ -578,7 +635,7 @@ function RepoDetailPage() {
         ];
 
   return (
-    <div className="flex-1 flex flex-col p-6 max-w-6xl mx-auto w-full gap-6">
+    <div className="flex-1 flex flex-col p-6 max-w-6xl mx-auto w-full gap-6 animate-technical-fade-in">
       {/* Navigation Header */}
       <div className="flex items-center gap-2">
         <Link
@@ -616,7 +673,7 @@ function RepoDetailPage() {
       {/* Time Series Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Views Chart */}
-        <div className="p-6 border border-[#222930] rounded-sm bg-[#14181c] flex flex-col gap-4">
+        <div className="p-6 border border-[#222930] rounded-sm bg-[#14181c] flex flex-col gap-4 tech-card-jade">
           <div className="flex justify-between items-center">
             <div className="flex flex-col">
               <span className="text-[10px] text-[#8a9a86] tracking-wider font-bold">
@@ -637,7 +694,7 @@ function RepoDetailPage() {
         </div>
 
         {/* Clones Chart */}
-        <div className="p-6 border border-[#222930] rounded-sm bg-[#14181c] flex flex-col gap-4">
+        <div className="p-6 border border-[#222930] rounded-sm bg-[#14181c] flex flex-col gap-4 tech-card-copper">
           <div className="flex justify-between items-center">
             <div className="flex flex-col">
               <span className="text-[10px] text-[#8a9a86] tracking-wider font-bold">
@@ -684,12 +741,12 @@ function CustomErrorComponent({ error, reset }: { error: any; reset: () => void 
           >
             Retry Pipeline
           </button>
-          <a
-            href="/"
+          <Link
+            to="/"
             className="w-full py-2.5 rounded-sm bg-[#222930] hover:bg-opacity-90 active:translate-y-px text-[#e2e8f0] text-xs font-semibold uppercase tracking-wider transition-all text-center border border-none block"
           >
             Return to Base
-          </a>
+          </Link>
         </div>
       </div>
     </div>
@@ -713,12 +770,12 @@ function CustomNotFoundComponent() {
           </p>
         </div>
         <div className="w-full">
-          <a
-            href="/"
+          <Link
+            to="/"
             className="w-full py-2.5 rounded-sm bg-[#4ca679] hover:bg-opacity-90 active:translate-y-px text-[#0d0f11] text-xs font-semibold uppercase tracking-wider transition-all text-center border border-none block font-bold"
           >
             Return to Base
-          </a>
+          </Link>
         </div>
       </div>
     </div>

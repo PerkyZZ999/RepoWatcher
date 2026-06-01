@@ -1,6 +1,21 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@repowatcher/db";
+import { env } from "./env";
+
+/**
+ * Build the list of trusted origins from environment config.
+ * Always include the API server itself and the Vite dev server.
+ * In production, also trust the configured app URL (e.g. https://repowatcher.xyz).
+ */
+export function buildTrustedOrigins(): string[] {
+  const origins = ["http://localhost:5173", "http://localhost:3000"];
+  const appUrl = env.APP_URL;
+  if (appUrl && !origins.includes(appUrl)) {
+    origins.push(appUrl);
+  }
+  return origins;
+}
 
 export const auth = betterAuth({
   // Configure the Drizzle SQLite database adapter
@@ -9,10 +24,10 @@ export const auth = betterAuth({
   }),
 
   // Base URL for session redirects and callbacks
-  baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+  baseURL: env.BETTER_AUTH_URL,
 
-  // Trusted origins to allow cross-origin requests from front-end dev ports
-  trustedOrigins: ["http://localhost:5173", "http://localhost:3000"],
+  // Trusted origins — includes localhost ports for dev and the production domain
+  trustedOrigins: buildTrustedOrigins(),
 
   // Automatically encrypt sensitive OAuth tokens in the database
   account: {
@@ -22,8 +37,8 @@ export const auth = betterAuth({
   // Setup our secure GitHub OAuth provider
   socialProviders: {
     github: {
-      clientId: process.env.GITHUB_CLIENT_ID || "MOCK_CLIENT_ID",
-      clientSecret: process.env.GITHUB_CLIENT_SECRET || "MOCK_CLIENT_SECRET",
+      clientId: env.GITHUB_CLIENT_ID,
+      clientSecret: env.GITHUB_CLIENT_SECRET,
       // Request 'repo' scope to securely access repository lists and daily views/clones Traffic APIs
       scope: ["repo"],
     },

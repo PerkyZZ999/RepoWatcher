@@ -7,8 +7,9 @@
   ],
   "type": "module",
   "scripts": {
-    "dev": "bun --filter \"*\" dev",
+    "dev": "bun --filter \"*\" --parallel dev",
     "build": "bun --filter \"*\" build",
+    "test": "bun test",
     "lint": "oxlint -c .oxlintrc.json .",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",

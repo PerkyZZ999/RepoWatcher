@@ -1,0 +1,10 @@
+[install]
+linker = "hoisted"
+
+[test]
+root = "."
+timeout = 5000
+
+[run]
+shell = "system"
+bun = true

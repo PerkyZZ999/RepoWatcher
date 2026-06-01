@@ -2,6 +2,7 @@ import { db, user as userTable, account as accountTable, repoTrafficDaily } from
 import { eq, and, sql } from "drizzle-orm";
 import { log } from "evlog";
 import { symmetricDecrypt } from "better-auth/crypto";
+import { env } from "../env";
 
 interface GitHubTrafficPoint {
   timestamp: string;
@@ -33,7 +34,7 @@ interface GitHubRepoInfo {
  */
 async function decryptToken(token: string | null): Promise<string | null> {
   if (!token) return null;
-  const secret = process.env.BETTER_AUTH_SECRET;
+  const secret = env.BETTER_AUTH_SECRET;
   if (!secret) {
     log.warn("BETTER_AUTH_SECRET environment variable is not defined; token decryption skipped.");
     return token;
