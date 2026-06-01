@@ -5,6 +5,6 @@ export default {
   out: "./migrations",
   dialect: "sqlite",
   dbCredentials: {
-    url: Bun.env.DATABASE_URL || "file:local.db",
+    url: process.env.DATABASE_URL || "file:local.db",
   },
 } satisfies Config;
