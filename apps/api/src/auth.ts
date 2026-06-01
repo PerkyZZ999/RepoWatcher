@@ -9,7 +9,14 @@ import { env } from "./env";
  * In production, also trust the configured app URL (e.g. https://repowatcher.xyz).
  */
 export function buildTrustedOrigins(): string[] {
-  const origins = ["http://localhost:5173", "http://localhost:3000"];
+  const origins = [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://localhost:5175",
+    "http://localhost:5176",
+    "http://localhost:5177",
+    "http://localhost:3000",
+  ];
   const appUrl = env.APP_URL;
   if (appUrl && !origins.includes(appUrl)) {
     origins.push(appUrl);

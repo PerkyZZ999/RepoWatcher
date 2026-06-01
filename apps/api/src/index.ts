@@ -17,6 +17,28 @@ initLogger({
 
 // Initialize ElysiaJS server
 const app = new Elysia()
+  // Manual custom CORS middleware to remain dependency-free and compliant
+  .onRequest(({ request, set }) => {
+    const origin = request.headers.get("origin");
+    if (origin) {
+      const isLocalhost =
+        /^http:\/\/localhost(:\d+)?$/.test(origin) || /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin);
+      const isProductionOrigin = env.APP_URL && origin === env.APP_URL;
+
+      if (isLocalhost || isProductionOrigin) {
+        set.headers["Access-Control-Allow-Origin"] = origin;
+        set.headers["Access-Control-Allow-Credentials"] = "true";
+        set.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS, PATCH";
+        set.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, Cookie";
+      }
+    }
+
+    if (request.method === "OPTIONS") {
+      set.status = 204;
+      return "";
+    }
+  })
+
   // Mount BetterAuth natively to standard web request handlers
   .mount(auth.handler)
 
